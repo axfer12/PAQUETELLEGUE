@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic, carcls %}
 {% block title %}Corte de Envíos - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <!-- Encabezado visible solo al imprimir -->
@@ -22,30 +23,33 @@
   </table>
 </div>
 
-<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-  <h2 class="page-title">✂️ Corte de Envíos</h2>
-  <div style="display:flex;gap:8px">
-    <button onclick="imprimirCorteTermica()" class="btn btn-secondary btn-sm">🧾 Térmica (80mm)</button>
-    <button onclick="imprimirCortePDF()" class="btn btn-secondary btn-sm">🖨️ Hoja carta (PDF)</button>
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Corte de caja</h2>
+    <p class="page-sub">Resumen de ventas, costos y utilidad</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button onclick="imprimirCorteTermica()" class="btn btn-secondary btn-sm">{{ ic('receipt', 16) }} Térmica (80mm)</button>
+    <button onclick="imprimirCortePDF()" class="btn btn-secondary btn-sm">{{ ic('printer', 16) }} Hoja carta (PDF)</button>
   </div>
 </div>
 
 <!-- FILTROS -->
-<div id="filtros-corte" class="card" style="margin-bottom:16px">
-  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+<div id="filtros-corte" class="card filter-card">
+  <div class="corte-filters">
 
     <!-- Modo diario -->
-    <form method="GET" action="{{ url_for('admin.corte') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <form method="GET" action="{{ url_for('admin.corte') }}" class="corte-form">
       <input type="hidden" name="modo" value="diario">
-      <div class="form-group" style="margin:0">
-        <label style="font-size:12px;color:var(--text-sub)">Corte del día</label>
+      <div class="form-group">
+        <label>Corte del día</label>
         <input type="date" name="fecha" class="form-input" style="width:160px"
                value="{{ desde if modo=='diario' else '' }}"
                max="{{ desde }}">
       </div>
       {% if current_user.is_supervisor %}
-      <div class="form-group" style="margin:0">
-        <label style="font-size:12px;color:var(--text-sub)">Operario</label>
+      <div class="form-group">
+        <label>Operario</label>
         <select name="operario" class="form-input" style="width:160px">
           <option value="">Todos</option>
           {% for u in usuarios %}
@@ -55,8 +59,8 @@
       </div>
       {% endif %}
       {% if current_user.is_admin_global %}
-      <div class="form-group" style="margin:0">
-        <label style="font-size:12px;color:var(--text-sub)">Sucursal</label>
+      <div class="form-group">
+        <label>Sucursal</label>
         <select name="sucursal" class="form-input" style="width:160px">
           <option value="">Todas</option>
           {% for s in sucursales %}
@@ -68,24 +72,24 @@
       <button type="submit" class="btn btn-primary btn-sm">Ver día</button>
     </form>
 
-    <div style="border-left:1px solid var(--border);height:40px;margin:0 4px"></div>
+    <div class="corte-sep"></div>
 
     <!-- Modo rango -->
-    <form method="GET" action="{{ url_for('admin.corte') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <form method="GET" action="{{ url_for('admin.corte') }}" class="corte-form">
       <input type="hidden" name="modo" value="rango">
-      <div class="form-group" style="margin:0">
-        <label style="font-size:12px;color:var(--text-sub)">Desde</label>
+      <div class="form-group">
+        <label>Desde</label>
         <input type="date" name="desde" class="form-input" style="width:150px"
                value="{{ desde if modo=='rango' else '' }}">
       </div>
-      <div class="form-group" style="margin:0">
-        <label style="font-size:12px;color:var(--text-sub)">Hasta</label>
+      <div class="form-group">
+        <label>Hasta</label>
         <input type="date" name="hasta" class="form-input" style="width:150px"
                value="{{ hasta if modo=='rango' else '' }}">
       </div>
       {% if current_user.is_supervisor %}
-      <div class="form-group" style="margin:0">
-        <label style="font-size:12px;color:var(--text-sub)">Operario</label>
+      <div class="form-group">
+        <label>Operario</label>
         <select name="operario" class="form-input" style="width:150px">
           <option value="">Todos</option>
           {% for u in usuarios %}
@@ -94,39 +98,44 @@
         </select>
       </div>
       {% endif %}
-      <button type="submit" class="btn btn-primary btn-sm">Ver rango</button>
+      <button type="submit" class="btn btn-secondary btn-sm">Ver rango</button>
     </form>
   </div>
 </div>
 
 <!-- PERÍODO -->
-<div style="font-size:13px;color:var(--text-sub);margin-bottom:14px">
+<div class="period-line">
+  {{ ic('calendar', 16) }}
   {% if modo == 'diario' %}
-    📅 Corte del día: <strong style="color:var(--gold)">{{ desde }}</strong>
+    Corte del día: <strong>{{ desde }}</strong>
   {% else %}
-    📅 Período: <strong style="color:var(--gold)">{{ desde }}</strong> al <strong style="color:var(--gold)">{{ hasta }}</strong>
+    Período: <strong>{{ desde }}</strong> al <strong>{{ hasta }}</strong>
   {% endif %}
   {% if operario %}— Operario filtrado{% endif %}
 </div>
 
 <!-- RESUMEN TARJETAS -->
-<div class="no-break" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px">
-  <div class="card" style="text-align:center;padding:16px 12px">
-    <div style="font-size:28px;font-weight:700;color:var(--gold)">{{ total_guias }}</div>
-    <div style="font-size:12px;color:var(--text-sub)">Guías generadas</div>
+<div class="no-break" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px">
+  <div class="card kpi">
+    <span class="kpi-ico">{{ ic('package', 20) }}</span>
+    <div class="kpi-l">Guías generadas</div>
+    <div class="kpi-v c-accent">{{ total_guias }}</div>
   </div>
-  <div class="card" style="text-align:center;padding:16px 12px">
-    <div style="font-size:24px;font-weight:700;color:#88ff88">${{ "%.2f"|format(total_ventas) }}</div>
-    <div style="font-size:12px;color:var(--text-sub)">Total cobrado</div>
+  <div class="card kpi">
+    <span class="kpi-ico k-green">{{ ic('cash', 20) }}</span>
+    <div class="kpi-l">Total cobrado</div>
+    <div class="kpi-v c-green">${{ "%.2f"|format(total_ventas) }}</div>
   </div>
   {% if current_user.is_admin %}
-  <div class="card" style="text-align:center;padding:16px 12px">
-    <div style="font-size:24px;font-weight:700;color:#ff9999">${{ "%.2f"|format(total_costo) }}</div>
-    <div style="font-size:12px;color:var(--text-sub)">Costo proveedor</div>
+  <div class="card kpi">
+    <span class="kpi-ico k-red">{{ ic('truck', 20) }}</span>
+    <div class="kpi-l">Costo proveedor</div>
+    <div class="kpi-v c-red">${{ "%.2f"|format(total_costo) }}</div>
   </div>
-  <div class="card" style="text-align:center;padding:16px 12px">
-    <div style="font-size:24px;font-weight:700;color:#64b5f6">${{ "%.2f"|format(total_utilidad) }}</div>
-    <div style="font-size:12px;color:var(--text-sub)">Utilidad</div>
+  <div class="card kpi">
+    <span class="kpi-ico k-blue">{{ ic('chart', 20) }}</span>
+    <div class="kpi-l">Utilidad</div>
+    <div class="kpi-v c-info">${{ "%.2f"|format(total_utilidad) }}</div>
   </div>
   {% endif %}
 </div>
@@ -135,7 +144,7 @@
 {% if total_insumos_venta > 0 %}
 <div style="margin-bottom:16px">
   <div class="card">
-    <div class="card-title" style="font-size:13px;margin-bottom:12px">📦 Insumos vendidos</div>
+    <div class="sec-title">{{ ic('package', 18) }} Insumos vendidos</div>
     <div style="overflow-x:auto">
     <table class="table" style="font-size:13px">
       <thead>
@@ -151,22 +160,22 @@
       <tr>
         <td>{{ nombre }}</td>
         <td>{{ data.cantidad }}</td>
-        <td style="color:var(--gold)">${{ "%.2f"|format(data.venta) }}</td>
+        <td class="c-accent">${{ "%.2f"|format(data.venta) }}</td>
         {% if current_user.is_admin %}
-        <td style="color:#ff9999">${{ "%.2f"|format(data.costo) }}</td>
-        <td style="color:#64b5f6">${{ "%.2f"|format(data.utilidad) }}</td>
+        <td class="c-red">${{ "%.2f"|format(data.costo) }}</td>
+        <td class="c-info">${{ "%.2f"|format(data.utilidad) }}</td>
         {% endif %}
       </tr>
       {% endfor %}
       </tbody>
       <tfoot>
-        <tr style="font-weight:700;background:var(--surface2)">
+        <tr class="tfoot-row">
           <td>TOTAL</td>
           <td></td>
-          <td style="color:var(--gold)">${{ "%.2f"|format(total_insumos_venta) }}</td>
+          <td class="c-accent">${{ "%.2f"|format(total_insumos_venta) }}</td>
           {% if current_user.is_admin %}
-          <td style="color:#ff9999">${{ "%.2f"|format(total_insumos_costo) }}</td>
-          <td style="color:#64b5f6">${{ "%.2f"|format(total_insumos_utilidad) }}</td>
+          <td class="c-red">${{ "%.2f"|format(total_insumos_costo) }}</td>
+          <td class="c-info">${{ "%.2f"|format(total_insumos_utilidad) }}</td>
           {% endif %}
         </tr>
       </tfoot>
@@ -177,32 +186,36 @@
 {% endif %}
 
 <!-- POR MÉTODO DE PAGO + POR SERVICIO -->
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+<div class="corte-2col" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
   <div class="card">
-    <div class="card-title" style="font-size:13px;margin-bottom:12px">💳 Por método de pago</div>
+    <div class="sec-title">{{ ic('card', 18) }} Por método de pago</div>
     {% if por_pago %}
       {% for mp, total in por_pago.items() %}
-      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div class="line-row">
         <span style="text-transform:capitalize">{{ mp }}</span>
-        <strong style="color:var(--gold)">${{ "%.2f"|format(total) }}</strong>
+        <strong class="c-accent">${{ "%.2f"|format(total) }}</strong>
       </div>
       {% endfor %}
     {% else %}
-      <div style="color:var(--text-sub);font-size:13px">Sin datos</div>
+      <div class="muted-sm">Sin datos</div>
     {% endif %}
   </div>
 
   <div class="card">
-    <div class="card-title" style="font-size:13px;margin-bottom:12px">📦 Por paquetería</div>
+    <div class="sec-title">{{ ic('package', 18) }} Por paquetería</div>
     {% if por_servicio %}
+      {% set max_v = por_servicio.values()|map(attribute='ventas')|max %}
       {% for sv, data in por_servicio.items() %}
-      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
-        <span>{{ sv }} <small style="color:var(--text-sub)">({{ data.guias }})</small></span>
-        <strong style="color:var(--gold)">${{ "%.2f"|format(data.ventas) }}</strong>
+      <div class="line-row bar-row">
+        <div class="bar-top">
+          <span>{{ sv }} <small class="muted-sm">({{ data.guias }})</small></span>
+          <strong class="c-accent">${{ "%.2f"|format(data.ventas) }}</strong>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:{{ ((data.ventas / max_v * 100) if max_v else 0)|round(1) }}%"></div></div>
       </div>
       {% endfor %}
     {% else %}
-      <div style="color:var(--text-sub);font-size:13px">Sin datos</div>
+      <div class="muted-sm">Sin datos</div>
     {% endif %}
   </div>
 </div>
@@ -210,46 +223,46 @@
 <!-- POR OPERARIO -->
 {% if current_user.is_supervisor and por_operario|length > 0 %}
 <div class="card" style="margin-bottom:20px">
-  <div class="card-title" style="font-size:13px;margin-bottom:12px">👤 Por operario</div>
-  <table class="table">
+  <div class="sec-title">{{ ic('user', 18) }} Por operario</div>
+  <div style="overflow-x:auto"><table class="table">
     <thead><tr><th>Operario</th><th>Guías</th><th>Ventas</th>{% if current_user.is_admin %}<th>Utilidad</th>{% endif %}</tr></thead>
     <tbody>
     {% for op, data in por_operario.items() %}
     <tr>
       <td style="font-weight:600">{{ op }}</td>
       <td>{{ data.guias }}</td>
-      <td style="color:#88ff88">${{ "%.2f"|format(data.ventas) }}</td>
-      {% if current_user.is_admin %}<td style="color:#64b5f6">${{ "%.2f"|format(data.utilidad) }}</td>{% endif %}
+      <td class="c-green">${{ "%.2f"|format(data.ventas) }}</td>
+      {% if current_user.is_admin %}<td class="c-info">${{ "%.2f"|format(data.utilidad) }}</td>{% endif %}
     </tr>
     {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 </div>
 {% endif %}
 
 {% if current_user.is_admin_global and por_sucursal|length > 0 %}
 <div class="card" style="margin-bottom:20px">
-  <div class="card-title" style="font-size:13px;margin-bottom:12px">🏪 Por sucursal (consolidado)</div>
-  <table class="table">
+  <div class="sec-title">{{ ic('store', 18) }} Por sucursal (consolidado)</div>
+  <div style="overflow-x:auto"><table class="table">
     <thead><tr><th>Sucursal</th><th>Guías</th><th>Ventas</th><th>Utilidad</th></tr></thead>
     <tbody>
     {% for sn, data in por_sucursal.items() %}
     <tr>
       <td style="font-weight:600">{{ sn }}</td>
       <td>{{ data.guias }}</td>
-      <td style="color:#88ff88">${{ "%.2f"|format(data.ventas) }}</td>
-      <td style="color:#64b5f6">${{ "%.2f"|format(data.utilidad) }}</td>
+      <td class="c-green">${{ "%.2f"|format(data.ventas) }}</td>
+      <td class="c-info">${{ "%.2f"|format(data.utilidad) }}</td>
     </tr>
     {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 </div>
 {% endif %}
 
 <!-- DETALLE DE GUÍAS -->
 <div class="card no-break" style="padding:0;overflow:hidden">
-  <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-    <span class="card-title" style="font-size:13px;margin:0">📋 Detalle de guías ({{ total_guias }})</span>
+  <div class="card-head">
+    <span class="sec-title" style="margin:0">{{ ic('list', 18) }} Detalle de guías ({{ total_guias }})</span>
   </div>
   {% if guias %}
   <div style="overflow-x:auto">
@@ -271,31 +284,31 @@
     <tbody>
     {% for g in guias %}
     <tr>
-      <td style="color:var(--text-sub)">{{ loop.index }}</td>
+      <td class="td-sub">{{ loop.index }}</td>
       <td class="mono" style="font-size:11px">{{ g.numero_guia or 'en espera' }}</td>
-      <td><span class="badge">{{ g.servicio }}</span></td>
+      <td><span class="badge badge-car car-p-{{ carcls(g.servicio)|trim }}">{{ g.servicio }}</span></td>
       <td>{{ g.destinatario_nombre }}</td>
-      <td style="color:var(--text-sub)">{{ g.destinatario_ciudad }}</td>
-      <td style="color:#88ff88;font-weight:600">${{ "%.2f"|format(g.precio_final or 0) }}</td>
-      {% if current_user.is_admin %}<td style="color:#ff9999">${{ "%.2f"|format(g.costo_proveedor or 0) }}</td>{% endif %}
+      <td class="td-sub">{{ g.destinatario_ciudad }}</td>
+      <td class="c-green" style="font-weight:700">${{ "%.2f"|format(g.precio_final or 0) }}</td>
+      {% if current_user.is_admin %}<td class="c-red">${{ "%.2f"|format(g.costo_proveedor or 0) }}</td>{% endif %}
       <td style="text-transform:capitalize">{{ g.metodo_pago or 'efectivo' }}</td>
-      <td style="color:var(--text-sub)">{{ g.operario_nombre or '-' }}</td>
-      <td style="color:var(--text-sub);font-size:11px">{{ g.creado_en[11:16] if g.creado_en else '' }}</td>
+      <td class="td-sub">{{ g.operario_nombre or '-' }}</td>
+      <td class="td-sub" style="font-size:11px">{{ g.creado_en[11:16] if g.creado_en else '' }}</td>
     </tr>
     {% endfor %}
     </tbody>
     <tfoot>
-      <tr style="background:var(--surface2);font-weight:700">
+      <tr class="tfoot-row">
         <td colspan="5" style="text-align:right;color:var(--text-sub)">TOTALES</td>
-        <td style="color:#88ff88">${{ "%.2f"|format(total_ventas) }}</td>
-        {% if current_user.is_admin %}<td style="color:#ff9999">${{ "%.2f"|format(total_costo) }}</td>{% endif %}
+        <td class="c-green">${{ "%.2f"|format(total_ventas) }}</td>
+        {% if current_user.is_admin %}<td class="c-red">${{ "%.2f"|format(total_costo) }}</td>{% endif %}
         <td colspan="3"></td>
       </tr>
     </tfoot>
   </table>
   </div>
   {% else %}
-  <div style="padding:40px;text-align:center;color:var(--text-sub)">Sin guías en este período</div>
+  <div class="empty" style="padding:40px">Sin guías en este período</div>
   {% endif %}
 </div>
 
