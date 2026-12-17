@@ -814,3 +814,10 @@ input[type="radio"], input[type="checkbox"] { accent-color: #C9962F; }
 [data-theme="light"] [style*="color: rgb(136, 255, 136)"]    { color: #15803D !important; border-color: rgba(21,128,61,.45) !important; }
 [data-theme="light"] [style*="color: rgb(255, 153, 153)"]    { color: #B91C1C !important; border-color: rgba(220,38,38,.45) !important; }
 [data-theme="light"] [style*="color: rgb(100, 181, 246)"]    { color: #1D6FD6 !important; border-color: rgba(29,111,214,.45) !important; }
+
+/* Logos de paqueterías en la cotización */
+.rate-logo { align-items: center; justify-content: center; background: #fff; border-radius: 9px; padding: 4px 10px; height: 32px; margin-bottom: 8px; border: 1px solid rgba(0,0,0,.06); }
+.rate-logo img { height: 22px; max-width: 92px; width: auto; object-fit: contain; display: block; }
+.rate-logo + .rate-carrier { display: block; }
+@media (max-width: 768px) { .rate-logo { height: 30px; } .rate-logo img { height: 20px; } }
+.rate-logo img[src$="/ups.png"]{height:24px}
