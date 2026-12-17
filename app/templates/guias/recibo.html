@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}Recibo - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">Recibo de Pago</h2>
-  <a href="{{ url_for('guias.detalle', guia_id=guia.id) }}" class="btn btn-secondary">Volver</a>
+  <div>
+    <h2 class="page-title">Recibo de pago</h2>
+    <p class="page-sub">Elige cómo pagó el cliente y descarga el recibo</p>
+  </div>
+  <a href="{{ url_for('guias.detalle', guia_id=guia.id) }}" class="btn btn-secondary">{{ ic('arrow-left', 16) }} Volver</a>
 </div>
 <div class="card" style="max-width:500px;margin:0 auto">
   <div class="card-title">Seleccionar Metodo de Pago</div>
@@ -28,7 +32,7 @@
     <span class="precio-currency">MXN</span>
   </div>
   <button onclick="descargarRecibo()" class="btn btn-primary btn-full btn-lg" style="margin-top:12px">
-    Descargar Recibo PDF
+    {{ ic('download', 18) }} Descargar Recibo PDF
   </button>
 </div>
 {% endblock %}
