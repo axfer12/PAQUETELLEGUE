@@ -3,11 +3,22 @@
 {% block content %}
 <div id="resultado">
 <div class="page-header"><h2 class="page-title">Nueva Guia</h2></div>
+<!-- Resumen visual de la ruta (solo muestra datos, lo llena guia_visual.js) -->
+<div class="route-hero" id="route-hero">
+  <div class="rh-lbl"><small>Origen</small><b id="rh-origen">—</b></div>
+  <div class="rh-path"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></i></div>
+  <div class="rh-lbl"><small>Destino</small><b id="rh-destino">—</b></div>
+  <div class="rh-stats">
+    <div><small>Peso a cobrar</small><b id="rh-peso">—</b></div>
+    <div><small>Valor declarado</small><b id="rh-valor">—</b></div>
+    <div><small>Entrega</small><b id="rh-dias">—</b></div>
+  </div>
+</div>
 <div class="guia-layout">
   <!-- COLUMNA IZQUIERDA: Formulario -->
   <div class="guia-form">
     <!-- REMITENTE -->
-    <div class="card">
+    <div class="card step-card" data-step="1">
       <h3 class="card-title">Remitente (Origen)</h3>
       <div class="form-grid">
         <div class="form-group"><label>Nombre *</label><input id="r_nombre" class="form-input" value="PAQUETELLEGUE"/></div>
@@ -17,14 +28,14 @@
           <label>Colonia *</label>
           <div id="r_colonia_wrapper"><select id="r_colonia" class="form-input"><option value="{{ config.get('empresa_colonia','') }}">{{ config.get('empresa_colonia','-- Ingresa CP --') }}</option></select></div>
         </div>
-        <div class="form-group"><label>Ciudad *</label><input id="r_ciudad" class="form-input" value="{{ config.get('empresa_ciudad','') }}" readonly style="background:#1a1a0a"/></div>
-        <div class="form-group"><label>Estado *</label><input id="r_estado" class="form-input" value="{{ config.get('empresa_estado','') }}" readonly style="background:#1a1a0a"/></div>
+        <div class="form-group"><label>Ciudad *</label><input id="r_ciudad" class="form-input" value="{{ config.get('empresa_ciudad','') }}" readonly/></div>
+        <div class="form-group"><label>Estado *</label><input id="r_estado" class="form-input" value="{{ config.get('empresa_estado','') }}" readonly/></div>
         <div class="form-group"><label>C.P. *</label><input id="r_cp" class="form-input" value="{{ config.get('empresa_cp','') }}" oninput="autoCP('r')"/></div>
         <input type="hidden" id="r_pais" value="MX"/>
       </div>
     </div>
     <!-- DESTINATARIO -->
-    <div class="card">
+    <div class="card step-card" data-step="2">
       <h3 class="card-title">Destinatario</h3>
       <div class="search-cliente-bar" style="position:relative">
         <input id="buscar-cliente" class="form-input" placeholder="Buscar cliente existente..." oninput="buscarCliente(this.value)" autocomplete="off"/>
@@ -38,8 +49,8 @@
           <label>Colonia *</label>
           <div id="d_colonia_wrapper"><select id="d_colonia" class="form-input"><option value="">-- Ingresa CP --</option></select></div>
         </div>
-        <div class="form-group"><label>Ciudad *</label><input id="d_ciudad" class="form-input" readonly style="background:#1a1a0a"/></div>
-        <div class="form-group"><label>Estado *</label><input id="d_estado" class="form-input" readonly style="background:#1a1a0a"/></div>
+        <div class="form-group"><label>Ciudad *</label><input id="d_ciudad" class="form-input" readonly/></div>
+        <div class="form-group"><label>Estado *</label><input id="d_estado" class="form-input" readonly/></div>
         <div class="form-group"><label>C.P. *</label><input id="d_cp" class="form-input" oninput="autoCP('d')"/></div>
         <div class="form-group">
           <label>País Destino</label>
@@ -109,12 +120,12 @@
             </h5>
             <button type="button" onclick="agregarProducto()" class="btn btn-secondary btn-sm">+ Agregar artículo</button>
           </div>
-          <div style="font-size:11px;color:var(--text-sub);margin-bottom:10px;padding:6px 10px;background:#0d1a0d;border-radius:5px;border-left:3px solid var(--accent)">
+          <div style="font-size:11px;color:var(--text-sub);margin-bottom:10px;padding:6px 10px;border-radius:8px;border-left:3px solid var(--accent)" class="note-int">
             ℹ️ Lista cada artículo que contiene el paquete. Esta información aparecerá en el invoice de aduana.
           </div>
           <div id="lista-productos">
             <!-- Producto 1 por defecto -->
-            <div class="producto-row" data-idx="0" style="background:#111;border:1px solid #2a2a1a;border-radius:8px;padding:12px;margin-bottom:8px;position:relative">
+            <div class="producto-row" data-idx="0" >
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
                 <span style="font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase">Artículo 1</span>
               </div>
@@ -164,7 +175,7 @@
             </div>
           </div>
           <!-- Totales -->
-          <div id="productos-totales" style="background:#0a0a0a;border:1px solid #222;border-radius:6px;padding:10px 14px;margin-top:4px;display:flex;justify-content:flex-end;gap:24px;font-size:13px">
+          <div id="productos-totales" class="prod-totals" style="display:flex;justify-content:flex-end;gap:24px;font-size:13px">
             <span style="color:var(--text-sub)">Total artículos: <strong id="tot-qty" style="color:var(--text)">1</strong></span>
             <span style="color:var(--text-sub)">Valor total: <strong id="tot-valor" style="color:var(--accent)">$10.00 USD</strong></span>
           </div>
@@ -172,21 +183,32 @@
       </div>
     </div>
     <!-- PAQUETE -->
-    <div class="card">
+    <div class="card step-card" data-step="3">
       <h3 class="card-title">Paquete</h3>
+      <div class="pk-layout">
+      <div class="pk-box" aria-hidden="true">
+        <svg width="190" height="180" viewBox="0 0 210 196" fill="none" stroke-linejoin="round">
+          <path d="M105 22 L172 56 L172 126 L105 160 L38 126 L38 56 Z" class="pk-s1" stroke-width="2"/>
+          <path d="M38 56 L105 91 L105 160 L38 126 Z" class="pk-s2"/><path d="M172 56 L105 91 L105 160 L172 126 Z" class="pk-s3"/>
+          <path d="M105 91 L172 56 M105 91 L38 56 M105 91 L105 160" class="pk-line" stroke-width="2"/>
+          <path d="M26 62 L26 132" class="pk-m1" stroke-width="2"/><text id="pk-alto" x="13" y="97" transform="rotate(-90 13 97)" text-anchor="middle" class="pk-t pk-c1">—</text>
+          <path d="M40 142 L98 172" class="pk-m2" stroke-width="2"/><text id="pk-ancho" x="30" y="188" class="pk-t pk-c2">—</text>
+          <path d="M112 172 L174 140" class="pk-m3" stroke-width="2"/><text id="pk-largo" x="160" y="170" class="pk-t pk-c3">—</text>
+        </svg>
+      </div>
       <div class="form-grid">
         <div class="form-group"><label>Peso (kg) *</label><input id="peso" class="form-input" type="number" step="0.1" value="1" min="0.1"/></div>
         <div class="form-group"><label>Alto (cm)</label><input id="alto" class="form-input" type="number" value="10"/></div>
         <div class="form-group"><label>Ancho (cm)</label><input id="ancho" class="form-input" type="number" value="10"/></div>
         <div class="form-group"><label>Largo (cm)</label><input id="largo" class="form-input" type="number" value="10"/></div>
         <!-- Calculadora peso volumétrico -->
-        <div class="form-group" style="grid-column:1/-1">
-          <div id="calc-vol" style="background:#0d1f0d;border:1px solid #2a4a2a;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;">
-            <span style="color:#7aad7a;font-weight:600">⚖️ Peso volumétrico:</span>
-            <span id="vol-formula" style="color:#888">—</span>
-            <span style="color:#555">→</span>
-            <span style="color:#ccc">Peso a cobrar:</span>
-            <span id="vol-cobrar" style="font-weight:700;font-size:15px;color:#C9A84C">—</span>
+        <div class="form-group col-all">
+          <div id="calc-vol" class="vol-banner">
+            <span class="vol-l1">⚖️ Peso volumétrico:</span>
+            <span id="vol-formula" class="vol-f">—</span>
+            <span class="vol-arrow">→</span>
+            <span class="vol-l2">Peso a cobrar:</span>
+            <span id="vol-cobrar">—</span>
           </div>
         </div>
         <div class="form-group"><label>Contenido *</label><input id="contenido" class="form-input" placeholder="documentos, ropa, electronica..."/></div>
@@ -216,6 +238,7 @@
         </div>
         <div class="form-group span-2"><label>Referencia</label><input id="referencia" class="form-input"/></div>
       </div>
+      </div>{# /pk-layout #}
       <div class="check-row">
         <label class="check-label"><input type="checkbox" id="con_seguro" onchange="actualizarSeguro()"/> Agregar seguro (10% del valor declarado)</label>
         <span id="lbl-seguro" class="seguro-badge hidden"></span>
@@ -224,7 +247,7 @@
         <label class="check-label"><input type="checkbox" id="guardar_cliente"/> Guardar/actualizar cliente</label>
       </div>
     </div>
-    <div class="card card-sm">
+    <div class="card card-sm step-card" data-step="4">
       <div style="font-size:12px;color:var(--text-sub);margin-bottom:6px;font-weight:600">🏷️ Descuentos / Promociones</div>
       <div class="promo-row">
         <input id="codigo_promo" class="form-input" placeholder="Código de descuento"/>
@@ -320,4 +343,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/nueva_guia.js') }}"></script>
+<script src="{{ url_for('static', filename='js/guia_visual.js') }}"></script>
 {% endblock %}
