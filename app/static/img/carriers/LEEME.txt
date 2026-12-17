@@ -1,0 +1,4 @@
+LOGOS DE PAQUETERIAS (cotizacion de Nueva guia)
+Ya incluidos: estafeta, fedex, dhl, paquetexpress, ups, afimex
+Faltan (opcionales): jt.png, imile.png  (y sendex.png / 99minutos.png si las usas)
+Si falta un archivo, esa paqueteria se muestra solo con su nombre, sin errores.
