@@ -1,25 +1,30 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}Usuarios - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">👤 Usuarios del Sistema</h2>
+  <div>
+    <h2 class="page-title">Usuarios del sistema</h2>
+    <p class="page-sub">Accesos, roles y estado de cada usuario</p>
+  </div>
 </div>
 <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px">
+<div class="table-wrap">
 <table class="table">
-  <thead><tr><th>#</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+  <thead><tr><th class="hm">#</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
   <tbody>
   {% for u in usuarios %}
     <tr>
-      <td style="color:var(--text-sub)">{{ u.id }}</td>
-      <td style="font-weight:600">{{ u.nombre }}</td>
+      <td class="td-sub hm">{{ u.id }}</td>
+      <td class="td-name">{{ u.nombre }}</td>
       <td class="mono">{{ u.usuario }}</td>
-      <td><span class="badge" style="{% if u.rol == 'admin' %}background:#1a2a3a;color:#64b5f6{% elif u.rol == 'supervisor' %}background:#2a1a3a;color:#ce93d8{% endif %}">{{ u.rol }}</span></td>
-      <td><span class="badge" style="{% if u.activo %}background:#0a2a0a;color:#88ff88{% else %}background:#3a0000;color:#ff9999{% endif %}">
+      <td><span class="badge {% if u.rol == 'admin' %}badge-info{% elif u.rol == 'supervisor' %}badge-purple{% endif %}">{{ u.rol }}</span></td>
+      <td><span class="badge {% if u.activo %}badge-success{% else %}badge-danger{% endif %}">
         {{ 'Activo' if u.activo else 'Inactivo' }}
       </span></td>
       <td>
         {% if u.id != current_user.id %}
-        <form method="POST" action="{{ url_for('admin.toggle_usuario', uid=u.id) }}" style="display:inline">
+        <form method="POST" action="{{ url_for('admin.toggle_usuario', uid=u.id) }}" class="inline-form">
           <button type="submit" class="btn btn-secondary btn-sm">
             {{ 'Desactivar' if u.activo else 'Activar' }}
           </button>
@@ -31,7 +36,8 @@
   </tbody>
 </table>
 </div>
-<div class="card" style="max-width:500px">
+</div>
+<div class="card" style="max-width:560px">
   <div class="card-title">Nuevo Usuario</div>
   <form method="POST" action="{{ url_for('admin.nuevo_usuario') }}">
     <div class="form-grid">
@@ -55,7 +61,7 @@
         </select>
       </div>
     </div>
-    <button type="submit" class="btn btn-primary" style="margin-top:12px">Crear Usuario</button>
+    <button type="submit" class="btn btn-primary" style="margin-top:14px">Crear Usuario</button>
   </form>
 </div>
 {% endblock %}

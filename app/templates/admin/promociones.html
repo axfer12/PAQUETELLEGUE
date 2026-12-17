@@ -1,16 +1,20 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}Promociones - Admin{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">🎟️ Promociones y Descuentos</h2>
-  <a href="{{ url_for('admin.index') }}" class="btn btn-sm">← Admin</a>
+  <div>
+    <h2 class="page-title">Promociones y descuentos</h2>
+    <p class="page-sub">Códigos de descuento para tus clientes</p>
+  </div>
+  <a href="{{ url_for('admin.index') }}" class="btn btn-secondary">{{ ic('arrow-left', 16) }} Admin</a>
 </div>
 
 <!-- Formulario nueva promoción -->
-<div class="card" style="margin-bottom:20px">
-  <div class="card-title">➕ Nueva Promoción</div>
+<div class="card">
+  <div class="card-title">Nueva Promoción</div>
   <form method="POST" action="{{ url_for('admin.nueva_promocion') }}">
-    <div class="grid-2">
+    <div class="grid-2" style="gap:14px">
       <div class="form-group">
         <label>Nombre *</label>
         <input name="nombre" class="form-input" placeholder="Ej: Descuento Verano" required/>
@@ -48,74 +52,74 @@
         <input name="fecha_fin" type="date" class="form-input"/>
       </div>
     </div>
-    <button type="submit" class="btn" style="margin-top:10px">💾 Guardar Promoción</button>
+    <button type="submit" class="btn btn-primary" style="margin-top:14px">{{ ic('save', 17) }} Guardar Promoción</button>
   </form>
 </div>
 
 <!-- Lista de promociones -->
-<div class="card">
-  <div class="card-title">📋 Promociones Registradas ({{ promociones|length }})</div>
+<div class="card" style="padding:0;overflow:hidden">
+  <div class="card-head"><span class="sec-title" style="margin:0">{{ ic('list', 18) }} Promociones Registradas ({{ promociones|length }})</span></div>
   {% if not promociones %}
-  <p style="color:var(--text-sub);text-align:center;padding:20px">No hay promociones registradas aún</p>
+  <p class="empty">No hay promociones registradas aún</p>
   {% else %}
-  <div style="overflow-x:auto">
-    <table style="width:100%;border-collapse:collapse;font-size:13px">
+  <div class="table-wrap">
+    <table class="table">
       <thead>
-        <tr style="border-bottom:1px solid var(--border)">
-          <th style="text-align:left;padding:8px;color:var(--accent)">Nombre</th>
-          <th style="text-align:left;padding:8px;color:var(--accent)">Código</th>
-          <th style="text-align:left;padding:8px;color:var(--accent)">Descuento</th>
-          <th style="text-align:left;padding:8px;color:var(--accent)">Cliente</th>
-          <th style="text-align:left;padding:8px;color:var(--accent)">Vigencia</th>
-          <th style="text-align:left;padding:8px;color:var(--accent)">Estado</th>
-          <th style="text-align:left;padding:8px;color:var(--accent)">Acciones</th>
+        <tr>
+          <th>Nombre</th>
+          <th>Código</th>
+          <th>Descuento</th>
+          <th>Cliente</th>
+          <th>Vigencia</th>
+          <th>Estado</th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for p in promociones %}
-        <tr style="border-bottom:1px solid var(--border);{% if not p.activa %}opacity:0.5{% endif %}">
-          <td style="padding:8px">{{ p.nombre }}</td>
-          <td style="padding:8px">
+        <tr {% if not p.activa %}class="row-dim"{% endif %}>
+          <td class="td-name">{{ p.nombre }}</td>
+          <td>
             {% if p.codigo %}
-            <span style="background:var(--accent);color:#000;padding:2px 8px;border-radius:4px;font-weight:700;font-size:12px">{{ p.codigo }}</span>
+            <span class="code-tag">{{ p.codigo }}</span>
             {% else %}
-            <span style="color:var(--text-sub)">Sin código</span>
+            <span class="td-sub">Sin código</span>
             {% endif %}
           </td>
-          <td style="padding:8px">
+          <td>
             {% if p.tipo == 'porcentaje' %}
-            <span style="color:var(--green)">{{ p.valor }}%</span>
+            <span class="c-green" style="font-weight:700">{{ p.valor }}%</span>
             {% else %}
-            <span style="color:var(--green)">${{ "%.2f"|format(p.valor) }}</span>
+            <span class="c-green" style="font-weight:700">${{ "%.2f"|format(p.valor) }}</span>
             {% endif %}
           </td>
-          <td style="padding:8px">{{ p.cliente_nombre or '— Todos —' }}</td>
-          <td style="padding:8px;font-size:11px">
+          <td>{{ p.cliente_nombre or '— Todos —' }}</td>
+          <td style="font-size:12px">
             {% if p.fecha_inicio or p.fecha_fin %}
             {{ p.fecha_inicio or '∞' }} → {{ p.fecha_fin or '∞' }}
             {% else %}
-            <span style="color:var(--text-sub)">Sin límite</span>
+            <span class="td-sub">Sin límite</span>
             {% endif %}
           </td>
-          <td style="padding:8px">
+          <td>
             {% if p.activa %}
-            <span style="color:var(--green)">✅ Activa</span>
+            <span class="badge badge-success">Activa</span>
             {% else %}
-            <span style="color:var(--error)">❌ Inactiva</span>
+            <span class="badge badge-danger">Inactiva</span>
             {% endif %}
           </td>
-          <td style="padding:8px">
-            <form method="POST" action="{{ url_for('admin.toggle_promocion', pid=p.id) }}" style="display:inline">
-              <button type="submit" class="btn btn-sm" style="font-size:11px">
-                {% if p.activa %}Pausar{% else %}Activar{% endif %}
-              </button>
-            </form>
-            <form method="POST" action="{{ url_for('admin.eliminar_promocion', pid=p.id) }}" style="display:inline"
-                  onsubmit="return confirm('¿Eliminar esta promoción?')">
-              <button type="submit" class="btn btn-sm" style="font-size:11px;background:var(--error);color:#fff;border-color:var(--error)">
-                🗑️
-              </button>
-            </form>
+          <td>
+            <div class="row-actions">
+              <form method="POST" action="{{ url_for('admin.toggle_promocion', pid=p.id) }}" class="inline-form">
+                <button type="submit" class="btn btn-secondary btn-sm">
+                  {% if p.activa %}Pausar{% else %}Activar{% endif %}
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.eliminar_promocion', pid=p.id) }}" class="inline-form"
+                    onsubmit="return confirm('¿Eliminar esta promoción?')">
+                <button type="submit" class="btn-ico danger" title="Eliminar">{{ ic('trash', 16) }}</button>
+              </form>
+            </div>
           </td>
         </tr>
         {% endfor %}
@@ -125,11 +129,10 @@
   {% endif %}
 </div>
 
-<div class="card" style="margin-top:16px;background:rgba(212,175,55,0.05)">
-  <div class="card-title" style="font-size:13px">💡 Cómo funciona</div>
-  <p style="font-size:12px;color:var(--text-sub);margin:0">
-    El operador puede ingresar el <strong>código de descuento</strong> al generar una guía. Si el código existe y está activo,
+<div class="note note-warn">
+  <span>
+    <strong>Cómo funciona:</strong> el operador puede ingresar el <strong>código de descuento</strong> al generar una guía. Si el código existe y está activo,
     se aplica automáticamente el descuento al precio final. Si no se requiere código, el descuento se aplica a todos.
-  </p>
+  </span>
 </div>
 {% endblock %}

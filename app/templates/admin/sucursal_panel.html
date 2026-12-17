@@ -1,35 +1,34 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}Panel {{ sucursal.nombre }} - PAQUETELLEGUE{% endblock %}
 {% block content %}
 
-<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+<div class="page-header">
   <div>
-    <a href="{{ url_for('admin.sucursales') }}" style="color:var(--text-sub);text-decoration:none;font-size:13px">← Sucursales</a>
-    <h1 style="margin:4px 0 0;color:var(--accent)">🏪 {{ sucursal.nombre }}</h1>
-    <span style="font-size:12px;color:var(--text-sub)">{{ sucursal.ciudad }}{% if sucursal.estado %}, {{ sucursal.estado }}{% endif %} &nbsp;·&nbsp;
+    <a href="{{ url_for('admin.sucursales') }}" class="back-link">{{ ic('arrow-left', 15) }} Sucursales</a>
+    <h2 class="page-title">{{ sucursal.nombre }}</h2>
+    <p class="page-sub">{{ sucursal.ciudad }}{% if sucursal.estado %}, {{ sucursal.estado }}{% endif %} &nbsp;·&nbsp;
       <span class="badge {{ 'badge-success' if sucursal.activa else 'badge-danger' }}">{{ 'Activa' if sucursal.activa else 'Inactiva' }}</span>
-    </span>
+    </p>
   </div>
-  <a href="{{ url_for('admin.editar_sucursal', sid=sucursal.id) }}" class="btn btn-secondary" style="font-size:13px">✏️ Editar datos</a>
+  <a href="{{ url_for('admin.editar_sucursal', sid=sucursal.id) }}" class="btn btn-secondary">{{ ic('pencil', 16) }} Editar datos</a>
 </div>
 
 {# ── Tabs ── #}
-<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:20px;border-bottom:2px solid var(--border);padding-bottom:0">
+<div class="tabs">
   {% set tabs = [
-    ('config',      '⚙️ Config'),
-    ('usuarios',    '👥 Usuarios'),
-    ('promociones', '🎟️ Promociones'),
-    ('insumos',     '📦 Insumos'),
-    ('impresoras',  '🖨️ Impresoras'),
-    ('clientes',    '🧾 Clientes'),
-    ('historial',   '📋 Historial'),
-    ('totales',     '📊 Totales'),
+    ('config',      'Config',       'settings'),
+    ('usuarios',    'Usuarios',     'users'),
+    ('promociones', 'Promociones',  'tag'),
+    ('insumos',     'Insumos',      'package'),
+    ('impresoras',  'Impresoras',   'printer'),
+    ('clientes',    'Clientes',     'user'),
+    ('historial',   'Historial',    'list'),
+    ('totales',     'Totales',      'chart'),
   ] %}
-  {% for tid, tlabel in tabs %}
-  <button onclick="showTab('{{ tid }}')" id="tab-btn-{{ tid }}"
-    class="tab-btn"
-    style="padding:8px 14px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-sub);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s">
-    {{ tlabel }}
+  {% for tid, tlabel, ticon in tabs %}
+  <button onclick="showTab('{{ tid }}')" id="tab-btn-{{ tid }}" class="tab-btn">
+    {{ ic(ticon, 16) }} {{ tlabel }}
   </button>
   {% endfor %}
 </div>
@@ -39,14 +38,14 @@
 ══════════════════════════════════════════════════ #}
 <div id="panel-config" class="tab-panel">
   <div class="card" style="max-width:640px">
-    <h3 style="margin:0 0 16px;font-size:15px;color:var(--accent)">Configuración de la sucursal</h3>
+    <h3 class="sub-card-title c-accent">Configuración de la sucursal</h3>
     <p style="color:var(--text-sub);font-size:12px;margin:0 0 16px">Estos valores sobreescriben la configuración global solo para esta sucursal.</p>
     <form method="POST" action="{{ url_for('admin.panel_sucursal_config', sid=sucursal.id) }}">
       <div class="form-group">
         <label class="form-label">Nombre empresa (recibo)</label>
         <input type="text" name="empresa_nombre" class="form-input" value="{{ config.empresa_nombre or '' }}" placeholder="Igual que global si se deja vacío">
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-grid">
         <div class="form-group">
           <label class="form-label">Teléfono</label>
           <input type="text" name="empresa_telefono" class="form-input" value="{{ config.empresa_telefono or '' }}">
@@ -60,7 +59,7 @@
         <label class="form-label">Dirección</label>
         <input type="text" name="empresa_direccion" class="form-input" value="{{ config.empresa_direccion or '' }}">
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+      <div class="form-grid" style="grid-template-columns:repeat(3,1fr)">
         <div class="form-group">
           <label class="form-label">Colonia</label>
           <input type="text" name="empresa_colonia" class="form-input" value="{{ config.empresa_colonia or '' }}">
@@ -74,7 +73,7 @@
           <input type="text" name="empresa_estado" class="form-input" value="{{ config.empresa_estado or '' }}">
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-grid">
         <div class="form-group">
           <label class="form-label">CP</label>
           <input type="text" name="empresa_cp" class="form-input" value="{{ config.empresa_cp or '' }}">
@@ -84,7 +83,7 @@
           <input type="text" name="empresa_rfc" class="form-input" value="{{ config.empresa_rfc or '' }}">
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-grid">
         <div class="form-group">
           <label class="form-label">Markup nacional (%)</label>
           <input type="number" name="markup_nacional" class="form-input" step="0.1" min="0"
@@ -106,8 +105,8 @@
 ══════════════════════════════════════════════════ #}
 <div id="panel-usuarios" class="tab-panel" style="display:none">
   <div class="card" style="margin-bottom:20px">
-    <h3 style="margin:0 0 16px;font-size:15px;color:var(--accent)">Usuarios de esta sucursal</h3>
-    <table class="table">
+    <h3 class="sub-card-title c-accent">Usuarios de esta sucursal</h3>
+    <div class="table-wrap"><table class="table">
       <thead>
         <tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
       </thead>
@@ -128,17 +127,17 @@
         <tr><td colspan="5" style="text-align:center;color:var(--text-sub)">Sin usuarios en esta sucursal</td></tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card" style="max-width:500px">
-    <h3 style="margin:0 0 16px;font-size:15px">Agregar usuario a esta sucursal</h3>
+    <h3 class="sub-card-title">Agregar usuario a esta sucursal</h3>
     <form method="POST" action="{{ url_for('admin.panel_nuevo_usuario', sid=sucursal.id) }}">
       <div class="form-group">
         <label class="form-label">Nombre completo *</label>
         <input type="text" name="nombre" class="form-input" required>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-grid">
         <div class="form-group">
           <label class="form-label">Usuario *</label>
           <input type="text" name="usuario" class="form-input" required autocomplete="off">
@@ -167,9 +166,9 @@
 <div id="panel-promociones" class="tab-panel" style="display:none">
   <div class="card" style="margin-bottom:20px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <h3 style="margin:0;font-size:15px;color:var(--accent)">Promociones de esta sucursal</h3>
+      <h3 class="sub-card-title c-accent" style="margin:0">Promociones de esta sucursal</h3>
     </div>
-    <table class="table">
+    <div class="table-wrap"><table class="table">
       <thead>
         <tr><th>Nombre</th><th>Tipo</th><th>Valor</th><th>Código</th><th>Vigencia</th><th>Estado</th><th>Acciones</th></tr>
       </thead>
@@ -179,35 +178,35 @@
           <td><strong>{{ p.nombre }}</strong></td>
           <td style="font-size:12px">{{ p.tipo }}</td>
           <td>{{ p.valor }}{{ '%' if p.tipo == 'porcentaje' else ' MXN' }}</td>
-          <td><code style="font-size:12px;background:var(--bg-card);padding:2px 6px;border-radius:4px">{{ p.codigo or '—' }}</code></td>
+          <td><code style="font-size:12px;background:var(--panel2);padding:2px 8px;border-radius:6px">{{ p.codigo or '—' }}</code></td>
           <td style="font-size:12px;color:var(--text-sub)">
             {{ p.fecha_inicio or '∞' }} — {{ p.fecha_fin or '∞' }}
           </td>
           <td><span class="badge {{ 'badge-success' if p.activa else 'badge-danger' }}" style="font-size:11px">{{ 'Activa' if p.activa else 'Inactiva' }}</span></td>
-          <td style="display:flex;gap:6px">
+          <td><div class="row-actions">
             <form method="POST" action="{{ url_for('admin.panel_toggle_promocion', sid=sucursal.id, pid=p.id) }}">
               <button class="btn btn-sm btn-secondary" type="submit">{{ 'Desactivar' if p.activa else 'Activar' }}</button>
             </form>
             <form method="POST" action="{{ url_for('admin.panel_eliminar_promocion', sid=sucursal.id, pid=p.id) }}" onsubmit="return confirm('¿Eliminar esta promoción?')">
-              <button class="btn btn-sm" type="submit" style="background:#3a0000;color:#ff9999;border:1px solid #660000">Eliminar</button>
+              <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
             </form>
-          </td>
+          </div></td>
         </tr>
         {% else %}
         <tr><td colspan="7" style="text-align:center;color:var(--text-sub)">Sin promociones en esta sucursal</td></tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card" style="max-width:540px">
-    <h3 style="margin:0 0 16px;font-size:15px">Nueva promoción</h3>
+    <h3 class="sub-card-title">Nueva promoción</h3>
     <form method="POST" action="{{ url_for('admin.panel_nueva_promocion', sid=sucursal.id) }}">
       <div class="form-group">
         <label class="form-label">Nombre *</label>
         <input type="text" name="nombre" class="form-input" required>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-grid">
         <div class="form-group">
           <label class="form-label">Tipo</label>
           <select name="tipo" class="form-input">
@@ -220,7 +219,7 @@
           <input type="number" name="valor" class="form-input" step="0.01" min="0" required>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-grid">
         <div class="form-group">
           <label class="form-label">Código (opcional)</label>
           <input type="text" name="codigo" class="form-input" style="text-transform:uppercase">
@@ -235,7 +234,7 @@
           </select>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-grid">
         <div class="form-group">
           <label class="form-label">Fecha inicio</label>
           <input type="date" name="fecha_inicio" class="form-input">
@@ -255,8 +254,8 @@
 ══════════════════════════════════════════════════ #}
 <div id="panel-insumos" class="tab-panel" style="display:none">
   <div class="card" style="margin-bottom:20px">
-    <h3 style="margin:0 0 16px;font-size:15px;color:var(--accent)">Inventario de insumos</h3>
-    <table class="table">
+    <h3 class="sub-card-title c-accent">Inventario de insumos</h3>
+    <div class="table-wrap"><table class="table">
       <thead>
         <tr><th>Nombre</th><th>Descripción</th><th>Costo</th><th>Precio</th><th>Stock</th><th>Mín.</th><th>Estado</th><th>Acciones</th></tr>
       </thead>
@@ -268,7 +267,7 @@
           <td>${{ "%.2f"|format(i.costo or 0) }}</td>
           <td>${{ "%.2f"|format(i.precio or 0) }}</td>
           <td>
-            <span style="font-weight:700;color:{{ '#ff6666' if (i.stock or 0) <= (i.stock_minimo or 3) else 'var(--text)' }}">
+            <span style="font-weight:700;color:{{ 'var(--red)' if (i.stock or 0) <= (i.stock_minimo or 3) else 'var(--text)' }}">
               {{ i.stock or 0 }}
             </span>
           </td>
@@ -284,11 +283,11 @@
         <tr><td colspan="8" style="text-align:center;color:var(--text-sub)">Sin insumos en esta sucursal</td></tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card" style="max-width:540px">
-    <h3 style="margin:0 0 16px;font-size:15px">Nuevo insumo</h3>
+    <h3 class="sub-card-title">Nuevo insumo</h3>
     <form method="POST" action="{{ url_for('admin.panel_nuevo_insumo', sid=sucursal.id) }}">
       <div class="form-group">
         <label class="form-label">Nombre *</label>
@@ -298,7 +297,7 @@
         <label class="form-label">Descripción</label>
         <input type="text" name="descripcion" class="form-input">
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px">
+      <div class="form-grid" style="grid-template-columns:repeat(4,1fr)">
         <div class="form-group">
           <label class="form-label">Costo $</label>
           <input type="number" name="costo" class="form-input" step="0.01" min="0" value="0">
@@ -326,9 +325,9 @@
 ══════════════════════════════════════════════════ #}
 <div id="panel-impresoras" class="tab-panel" style="display:none">
   <div class="card" style="margin-bottom:20px">
-    <h3 style="margin:0 0 16px;font-size:15px;color:var(--accent)">Impresoras (configuración global)</h3>
+    <h3 class="sub-card-title c-accent">Impresoras (configuración global)</h3>
     <p style="color:var(--text-sub);font-size:12px;margin:0 0 16px">Las impresoras son compartidas entre todas las sucursales. La predeterminada se usa en recibos.</p>
-    <table class="table">
+    <div class="table-wrap"><table class="table">
       <thead>
         <tr><th>Nombre</th><th>Sistema</th><th>Estado</th><th>Predeterminada</th><th>Acciones</th></tr>
       </thead>
@@ -338,22 +337,22 @@
           <td><strong>{{ imp.nombre }}</strong></td>
           <td style="font-size:12px;color:var(--text-sub)">{{ imp.nombre_sistema }}</td>
           <td><span class="badge {{ 'badge-success' if imp.activa else 'badge-danger' }}" style="font-size:11px">{{ 'Activa' if imp.activa else 'Inactiva' }}</span></td>
-          <td>{% if imp.predeterminada %}<span class="badge badge-success" style="font-size:11px">⭐ Predeterminada</span>{% else %}—{% endif %}</td>
-          <td style="display:flex;gap:6px">
+          <td>{% if imp.predeterminada %}<span class="badge badge-success" style="font-size:11px">Predeterminada</span>{% else %}—{% endif %}</td>
+          <td><div class="row-actions">
             <form method="POST" action="{{ url_for('admin.panel_eliminar_impresora', sid=sucursal.id, iid=imp.id) }}" onsubmit="return confirm('¿Eliminar impresora?')">
-              <button class="btn btn-sm" type="submit" style="background:#3a0000;color:#ff9999;border:1px solid #660000">Eliminar</button>
+              <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
             </form>
-          </td>
+          </div></td>
         </tr>
         {% else %}
         <tr><td colspan="5" style="text-align:center;color:var(--text-sub)">Sin impresoras registradas</td></tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card" style="max-width:500px">
-    <h3 style="margin:0 0 16px;font-size:15px">Agregar impresora</h3>
+    <h3 class="sub-card-title">Agregar impresora</h3>
     <form method="POST" action="{{ url_for('admin.panel_nueva_impresora', sid=sucursal.id) }}">
       <div class="form-group">
         <label class="form-label">Nombre visible *</label>
@@ -363,7 +362,7 @@
         <label class="form-label">Nombre en el sistema *</label>
         <input type="text" name="nombre_sistema" class="form-input" required placeholder="Nombre exacto en Windows/Linux">
       </div>
-      <div class="form-group" style="display:flex;align-items:center;gap:10px">
+      <div class="form-group" style="display:flex;flex-direction:row;align-items:center;gap:10px">
         <input type="checkbox" name="predeterminada" id="pred_imp" value="1">
         <label for="pred_imp">Establecer como predeterminada</label>
       </div>
@@ -377,9 +376,9 @@
 ══════════════════════════════════════════════════ #}
 <div id="panel-clientes" class="tab-panel" style="display:none">
   <div class="card">
-    <h3 style="margin:0 0 16px;font-size:15px;color:var(--accent)">Clientes de esta sucursal</h3>
+    <h3 class="sub-card-title c-accent">Clientes de esta sucursal</h3>
     {% if clientes %}
-    <table class="table">
+    <div class="table-wrap"><table class="table">
       <thead>
         <tr><th>Nombre</th><th>Empresa</th><th>Teléfono</th><th>Ciudad</th><th>RFC</th></tr>
       </thead>
@@ -394,7 +393,7 @@
         </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     <p style="color:var(--text-sub);font-size:12px;margin-top:12px">Total: {{ clientes|length }} cliente(s)</p>
     {% else %}
     <p style="color:var(--text-sub);text-align:center;padding:24px">Sin clientes en esta sucursal</p>
@@ -407,7 +406,7 @@
 ══════════════════════════════════════════════════ #}
 <div id="panel-historial" class="tab-panel" style="display:none">
   <div class="card" style="margin-bottom:16px">
-    <h3 style="margin:0 0 12px;font-size:15px;color:var(--accent)">Historial de guías</h3>
+    <h3 class="sub-card-title c-accent">Historial de guías</h3>
     <form method="GET" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px">
       <input type="hidden" name="tab" value="historial">
       <div>
@@ -420,7 +419,7 @@
       </div>
       <button type="submit" class="btn btn-primary" style="padding:6px 16px;font-size:13px">Filtrar</button>
     </form>
-    <table class="table">
+    <div class="table-wrap"><table class="table">
       <thead>
         <tr><th>Guía</th><th>Destinatario</th><th>Servicio</th><th>Operario</th><th>Pago</th><th>Total</th><th>Fecha</th><th>Estatus</th></tr>
       </thead>
@@ -440,7 +439,7 @@
         <tr><td colspan="8" style="text-align:center;color:var(--text-sub)">Sin guías en el período seleccionado</td></tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px">
       {% if guias %}
       <p style="color:var(--text-sub);font-size:12px;margin:0">{{ guias|length }} guía(s) en el período seleccionado</p>
@@ -458,29 +457,29 @@
    TAB: TOTALES
 ══════════════════════════════════════════════════ #}
 <div id="panel-totales" class="tab-panel" style="display:none">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px">
-    <div class="card" style="text-align:center">
-      <div style="font-size:28px;font-weight:800;color:var(--accent)">${{ "%.2f"|format(totales.ventas_mes or 0) }}</div>
+  <div class="kpi-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="card" style="text-align:center;margin-bottom:0">
+      <div style="font-size:28px;font-weight:800;line-height:1.1;color:var(--accent)">${{ "%.2f"|format(totales.ventas_mes or 0) }}</div>
       <div style="font-size:12px;color:var(--text-sub);margin-top:4px">Ventas este mes</div>
     </div>
-    <div class="card" style="text-align:center">
-      <div style="font-size:28px;font-weight:800;color:#88ff88">{{ totales.guias_mes or 0 }}</div>
+    <div class="card" style="text-align:center;margin-bottom:0">
+      <div style="font-size:28px;font-weight:800;line-height:1.1;color:var(--green)">{{ totales.guias_mes or 0 }}</div>
       <div style="font-size:12px;color:var(--text-sub);margin-top:4px">Guías este mes</div>
     </div>
-    <div class="card" style="text-align:center">
-      <div style="font-size:28px;font-weight:800;color:#aaaaff">{{ totales.clientes_total or 0 }}</div>
+    <div class="card" style="text-align:center;margin-bottom:0">
+      <div style="font-size:28px;font-weight:800;line-height:1.1;color:var(--info)">{{ totales.clientes_total or 0 }}</div>
       <div style="font-size:12px;color:var(--text-sub);margin-top:4px">Clientes registrados</div>
     </div>
-    <div class="card" style="text-align:center">
-      <div style="font-size:28px;font-weight:800;color:#ffaa44">{{ totales.usuarios_activos or 0 }}</div>
+    <div class="card" style="text-align:center;margin-bottom:0">
+      <div style="font-size:28px;font-weight:800;line-height:1.1;color:var(--accent)">{{ totales.usuarios_activos or 0 }}</div>
       <div style="font-size:12px;color:var(--text-sub);margin-top:4px">Usuarios activos</div>
     </div>
   </div>
 
   <div class="card">
-    <h3 style="margin:0 0 16px;font-size:15px;color:var(--accent)">Resumen por método de pago (mes actual)</h3>
+    <h3 class="sub-card-title c-accent">Resumen por método de pago (mes actual)</h3>
     {% if totales.por_pago %}
-    <table class="table">
+    <div class="table-wrap"><table class="table">
       <thead><tr><th>Método</th><th>Total</th></tr></thead>
       <tbody>
         {% for mp, monto in totales.por_pago.items() %}
@@ -490,30 +489,25 @@
         </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     {% else %}
     <p style="color:var(--text-sub);text-align:center;padding:16px">Sin ventas registradas este mes</p>
     {% endif %}
   </div>
 
   {% if totales.insumos_bajo_stock %}
-  <div class="card" style="margin-top:16px;border:1px solid #663300">
-    <h3 style="margin:0 0 12px;font-size:14px;color:#ff9944">⚠️ Insumos bajo stock mínimo</h3>
+  <div class="card" style="margin-top:16px;border:1px solid rgba(226,188,91,.4)">
+    <h3 class="sub-card-title c-accent" style="display:flex;align-items:center;gap:8px">{{ ic('alert', 18) }} Insumos bajo stock mínimo</h3>
     {% for i in totales.insumos_bajo_stock %}
     <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px">
       <span>{{ i.nombre }}</span>
-      <span style="color:#ff6666;font-weight:700">{{ i.stock }} / {{ i.stock_minimo }} mín.</span>
+      <span style="color:var(--red);font-weight:700">{{ i.stock }} / {{ i.stock_minimo }} mín.</span>
     </div>
     {% endfor %}
   </div>
   {% endif %}
 </div>
 
-<style>
-.tab-btn { border-radius:6px 6px 0 0 !important; }
-.tab-btn.active { color:var(--accent) !important; border-bottom-color:var(--accent) !important; background:var(--bg-card) !important; }
-.tab-btn:hover:not(.active) { color:var(--text) !important; background:var(--bg-card) !important; }
-</style>
 
 <script>
 function showTab(id) {

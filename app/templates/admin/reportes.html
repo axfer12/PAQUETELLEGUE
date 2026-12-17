@@ -1,25 +1,29 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}Reportes - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">📊 Reportes</h2>
-  <a href="{{ url_for('admin.index') }}" class="btn btn-secondary">← Admin</a>
+  <div>
+    <h2 class="page-title">Reportes</h2>
+    <p class="page-sub">Ventas, costos y ganancia por periodo</p>
+  </div>
+  <a href="{{ url_for('admin.index') }}" class="btn btn-secondary">{{ ic('arrow-left', 16) }} Admin</a>
 </div>
 
 <!-- Filtros -->
-<div class="card card-sm" style="margin-bottom:16px">
-  <form method="GET" class="search-bar" style="flex-wrap:wrap;gap:8px">
-    <div style="display:flex;align-items:center;gap:6px">
-      <label style="font-size:12px;color:var(--text-sub);white-space:nowrap">Desde</label>
-      <input name="desde" type="date" value="{{ from_date }}" class="form-input" style="width:150px"/>
+<div class="card filter-card">
+  <form method="GET" class="corte-form">
+    <div class="form-group">
+      <label>Desde</label>
+      <input name="desde" type="date" value="{{ from_date }}" class="form-input" style="width:160px"/>
     </div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <label style="font-size:12px;color:var(--text-sub);white-space:nowrap">Hasta</label>
-      <input name="hasta" type="date" value="{{ to_date }}" class="form-input" style="width:150px"/>
+    <div class="form-group">
+      <label>Hasta</label>
+      <input name="hasta" type="date" value="{{ to_date }}" class="form-input" style="width:160px"/>
     </div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <label style="font-size:12px;color:var(--text-sub)">Operario</label>
-      <select name="operario" class="form-input" style="width:160px">
+    <div class="form-group">
+      <label>Operario</label>
+      <select name="operario" class="form-input" style="width:170px">
         <option value="">Todos</option>
         {% for u in usuarios %}
         <option value="{{ u.id }}" {% if operario == u.id|string %}selected{% endif %}>{{ u.nombre }}</option>
@@ -32,29 +36,33 @@
 </div>
 
 <!-- Stats principales -->
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px">
-  <div class="card card-sm" style="margin-bottom:0">
-    <div style="font-size:11px;color:var(--text-sub);text-transform:uppercase">Guias</div>
-    <div style="font-size:28px;font-weight:700;color:var(--accent)">{{ total_guias }}</div>
+<div class="kpi-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+  <div class="card kpi">
+    <span class="kpi-ico">{{ ic('package', 20) }}</span>
+    <div class="kpi-l">Guias</div>
+    <div class="kpi-v c-accent">{{ total_guias }}</div>
   </div>
-  <div class="card card-sm" style="margin-bottom:0">
-    <div style="font-size:11px;color:var(--text-sub);text-transform:uppercase">Total Vendido</div>
-    <div style="font-size:28px;font-weight:700;color:var(--green)">${{ "%.2f"|format(total_ventas) }}</div>
+  <div class="card kpi">
+    <span class="kpi-ico k-green">{{ ic('cash', 20) }}</span>
+    <div class="kpi-l">Total Vendido</div>
+    <div class="kpi-v c-green">${{ "%.2f"|format(total_ventas) }}</div>
   </div>
-  <div class="card card-sm" style="margin-bottom:0">
-    <div style="font-size:11px;color:var(--text-sub);text-transform:uppercase">Costo Proveedor</div>
-    <div style="font-size:28px;font-weight:700;color:var(--text-sub)">${{ "%.2f"|format(total_costo) }}</div>
+  <div class="card kpi">
+    <span class="kpi-ico k-red">{{ ic('truck', 20) }}</span>
+    <div class="kpi-l">Costo Proveedor</div>
+    <div class="kpi-v c-red">${{ "%.2f"|format(total_costo) }}</div>
   </div>
-  <div class="card card-sm" style="margin-bottom:0">
-    <div style="font-size:11px;color:var(--text-sub);text-transform:uppercase">Ganancia</div>
-    <div style="font-size:28px;font-weight:700;color:var(--accent)">${{ "%.2f"|format(total_ventas - total_costo) }}</div>
+  <div class="card kpi">
+    <span class="kpi-ico k-blue">{{ ic('chart', 20) }}</span>
+    <div class="kpi-l">Ganancia</div>
+    <div class="kpi-v c-info">${{ "%.2f"|format(total_ventas - total_costo) }}</div>
   </div>
 </div>
 
-<div class="grid-2" style="margin-bottom:16px">
+<div class="grid-2" style="margin-bottom:18px">
   <!-- Por metodo de pago -->
-  <div class="card">
-    <div class="card-title">Por Metodo de Pago</div>
+  <div class="card" style="margin-bottom:0">
+    <div class="sec-title">{{ ic('card', 18) }} Por Metodo de Pago</div>
     {% for mp, total in por_pago.items() %}
     <div class="detail-row">
       <span style="text-transform:uppercase">{{ mp }}</span>
@@ -65,11 +73,11 @@
     {% endfor %}
   </div>
   <!-- Por operario -->
-  <div class="card">
-    <div class="card-title">Por Operario</div>
+  <div class="card" style="margin-bottom:0">
+    <div class="sec-title">{{ ic('user', 18) }} Por Operario</div>
     {% for op, datos in por_operario.items() %}
     <div class="detail-row">
-      <span>{{ op }} <small style="color:var(--text-sub)">({{ datos.guias }} guias)</small></span>
+      <span>{{ op }} <small class="muted-sm">({{ datos.guias }} guias)</small></span>
       <span class="price">${{ "%.2f"|format(datos.ventas) }}</span>
     </div>
     {% else %}
@@ -80,6 +88,7 @@
 
 <!-- Tabla detalle -->
 <div class="card" style="padding:0;overflow:hidden">
+<div class="table-wrap">
 <table class="table">
   <thead>
     <tr>
@@ -96,24 +105,25 @@
   <tbody>
   {% for g in guias %}
     <tr>
-      <td style="font-size:11px;color:var(--text-sub)">{{ g.creado_en[:10] if g.creado_en else '' }}</td>
+      <td class="td-date">{{ g.creado_en[:10] if g.creado_en else '' }}</td>
       <td class="mono" style="font-size:11px">{{ g.numero_guia }}</td>
       <td>
-        <div style="font-weight:500">{{ g.destinatario_nombre }}</div>
-        <div style="font-size:11px;color:var(--text-sub)">{{ g.destinatario_ciudad }}</div>
+        <div class="td-name">{{ g.destinatario_nombre }}</div>
+        <div class="td-sub">{{ g.destinatario_ciudad }}</div>
       </td>
       <td style="font-size:12px">{{ g.operario_nombre or '—' }}</td>
-      <td style="font-size:11px;text-transform:uppercase;color:var(--text-sub)">{{ g.metodo_pago or 'efectivo' }}</td>
+      <td><span class="pay">{{ (g.metodo_pago or 'efectivo')|replace('_',' ')|capitalize }}</span></td>
       {% if current_user.is_admin %}
-      <td style="font-size:12px;color:var(--text-sub)">${{ "%.2f"|format(g.costo_proveedor|float) }}</td>
+      <td class="td-sub">${{ "%.2f"|format(g.costo_proveedor|float) }}</td>
       {% endif %}
       <td class="price">${{ "%.2f"|format(g.precio_final|float) }}</td>
-      <td style="color:var(--green);font-weight:600">${{ "%.2f"|format((g.precio_final|float) - (g.costo_proveedor|float)) }}</td>
+      <td class="c-info" style="font-weight:700">${{ "%.2f"|format((g.precio_final|float) - (g.costo_proveedor|float)) }}</td>
     </tr>
   {% else %}
     <tr><td colspan="8" class="empty">Sin guias en el periodo seleccionado</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 </div>
 {% endblock %}
