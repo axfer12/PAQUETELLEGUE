@@ -1,19 +1,23 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}Mi Cuenta - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">👤 Mi Cuenta</h2>
+  <div>
+    <h2 class="page-title">Mi cuenta</h2>
+    <p class="page-sub">Tus datos, correo de recuperación y contraseña</p>
+  </div>
 </div>
 <div class="grid-2">
   <div class="card">
     <div class="card-title">Informacion</div>
     <div class="detail-row"><span>Nombre</span><span>{{ current_user.nombre }}</span></div>
     <div class="detail-row"><span>Usuario</span><span class="mono">{{ current_user.usuario }}</span></div>
-    <div class="detail-row"><span>Rol</span><span class="badge">{{ current_user.rol }}</span></div>
+    <div class="detail-row"><span>Rol</span><span class="badge badge-warn">{{ current_user.rol }}</span></div>
   </div>
   <div class="card">
     <div class="card-title">Correo de recuperación</div>
-    <p style="font-size:13px;color:var(--text-sub);margin-bottom:12px">
+    <p class="muted-sm" style="margin-bottom:14px">
       Este correo se usa para restablecer tu contraseña si la olvidas.
     </p>
     <form method="POST" action="{{ url_for('cuenta.actualizar_email') }}">
@@ -21,7 +25,7 @@
         <label>Correo electrónico</label>
         <input name="email" type="email" class="form-input"
                placeholder="tu@correo.com" required
-               style="max-width:320px"/>
+               style="max-width:340px"/>
       </div>
       <button type="submit" class="btn btn-primary btn-sm">Guardar correo</button>
     </form>
@@ -44,22 +48,24 @@
       <button type="submit" class="btn btn-primary">Actualizar Contrasena</button>
     </form>
   </div>
-</div>
 
 {% if current_user.is_supervisor %}
-<div class="card" style="max-width:400px;margin-top:16px">
-  <div class="card-title">🔐 PIN de Autorización</div>
-  <p style="font-size:13px;color:var(--text-sub);margin-bottom:12px">
-    El operador ingresa este PIN para autorizar cancelaciones en el momento. Mínimo 4 dígitos.
-  </p>
-  <div class="form-group">
-    <label>Nuevo PIN</label>
-    <input id="nuevo-pin" type="password" class="form-input" placeholder="••••" maxlength="8"
-           style="letter-spacing:4px;max-width:140px"/>
+  <div class="card">
+    <div class="card-title">PIN de Autorización</div>
+    <p class="muted-sm" style="margin-bottom:14px">
+      El operador ingresa este PIN para autorizar cancelaciones en el momento. Mínimo 4 dígitos.
+    </p>
+    <div class="form-group">
+      <label>Nuevo PIN</label>
+      <input id="nuevo-pin" type="password" class="form-input" placeholder="••••" maxlength="8"
+             style="letter-spacing:4px;max-width:140px"/>
+    </div>
+    <div id="pin-resultado" style="display:none;margin:10px 0;font-size:13px;padding:8px 12px;border-radius:10px"></div>
+    <button onclick="guardarPin()" class="btn btn-primary btn-sm" style="margin-top:6px">Guardar PIN</button>
   </div>
-  <div id="pin-resultado" style="display:none;margin-bottom:8px;font-size:13px;padding:8px 12px;border-radius:4px"></div>
-  <button onclick="guardarPin()" class="btn btn-primary btn-sm">Guardar PIN</button>
+{% endif %}
 </div>
+{% if current_user.is_supervisor %}
 <script>
 async function guardarPin(){
   const pin = document.getElementById('nuevo-pin').value.trim();
