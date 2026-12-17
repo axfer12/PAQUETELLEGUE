@@ -1,11 +1,15 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}{{ accion }} Cliente - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">{{ accion }} Cliente</h2>
-  <a href="{{ url_for('clientes.lista') }}" class="btn btn-secondary">← Volver</a>
+  <div>
+    <h2 class="page-title">{{ accion }} Cliente</h2>
+    <p class="page-sub">Los datos se usan para autocompletar nuevas guías</p>
+  </div>
+  <a href="{{ url_for('clientes.lista') }}" class="btn btn-secondary">{{ ic('arrow-left', 16) }} Volver</a>
 </div>
-<form method="POST" style="max-width:700px">
+<form method="POST" style="max-width:760px">
   <div class="card">
     <div class="card-title">Datos Personales</div>
     <div class="form-grid">
@@ -55,7 +59,7 @@
       </div>
     </div>
   </div>
-  <div style="display:flex;gap:10px">
+  <div class="form-actions">
     <button type="submit" class="btn btn-primary btn-lg">{{ accion }} Cliente</button>
     <a href="{{ url_for('clientes.lista') }}" class="btn btn-secondary btn-lg">Cancelar</a>
   </div>

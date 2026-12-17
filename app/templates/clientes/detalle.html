@@ -1,10 +1,14 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}{{ cliente.nombre }} - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">{{ cliente.nombre }}</h2>
+  <div>
+    <a href="{{ url_for('clientes.lista') }}" class="back-link">{{ ic('arrow-left', 15) }} Clientes</a>
+    <h2 class="page-title">{{ cliente.nombre }}</h2>
+  </div>
   <div class="action-bar">
-    <a href="{{ url_for('clientes.editar', cid=cliente.id) }}" class="btn btn-primary">Editar</a>
+    <a href="{{ url_for('clientes.editar', cid=cliente.id) }}" class="btn btn-primary">{{ ic('pencil', 16) }} Editar</a>
     <a href="{{ url_for('clientes.lista') }}" class="btn btn-secondary">← Clientes</a>
   </div>
 </div>
@@ -23,12 +27,12 @@
   <div class="card">
     <div class="card-title">Historial de Envios ({{ guias|length }})</div>
     {% for g in guias %}
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #222;font-size:13px">
+    <div class="hist-row">
       <div>
         <div class="mono" style="font-size:11px">{{ g.numero_guia }}</div>
-        <div style="color:var(--text-sub)">{{ g.destinatario_ciudad }} — {{ g.creado_en[:10] if g.creado_en else '' }}</div>
+        <div class="td-sub">{{ g.destinatario_ciudad }} — {{ g.creado_en[:10] if g.creado_en else '' }}</div>
       </div>
-      <div style="text-align:right">
+      <div class="t-right">
         <div class="price">${{ "%.2f"|format(g.precio_final|float) }}</div>
         <a href="{{ url_for('guias.detalle', guia_id=g.id) }}" class="btn btn-secondary btn-sm" style="margin-top:4px">Ver</a>
       </div>
