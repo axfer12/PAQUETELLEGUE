@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}Impresoras - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">🖨️ Configuracion de Impresoras</h2>
-  <a href="{{ url_for('admin.index') }}" class="btn btn-secondary">← Admin</a>
+  <div>
+    <h2 class="page-title">Configuración de impresoras</h2>
+    <p class="page-sub">Impresión directa con QZ Tray: recibos, etiquetas y facturas</p>
+  </div>
+  <a href="{{ url_for('admin.index') }}" class="btn btn-secondary">{{ ic('arrow-left', 16) }} Admin</a>
 </div>
 
 <!-- Estado QZ Tray -->
@@ -15,21 +19,20 @@
       <span id="qz-texto" style="color:var(--text-sub)">Verificando conexion...</span>
     </div>
     <div id="qz-no-instalado" class="hidden">
-      <a href="https://qz.io/download/" target="_blank" class="btn btn-primary btn-sm">Descargar QZ Tray</a>
+      <a href="https://qz.io/download/" target="_blank" class="btn btn-primary btn-sm">{{ ic('download', 15) }} Descargar QZ Tray</a>
       <span style="color:var(--text-sub);font-size:12px;margin-left:8px">Instala y abre QZ Tray, luego recarga esta pagina</span>
     </div>
     <div id="qz-instalado" class="hidden">
-      <span style="color:#88ff88;font-size:13px">✅ Listo para imprimir directo</span>
-      <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="detectarImpresoras()">🔄 Detectar impresoras</button>
+      <span class="c-green" style="font-size:13px;font-weight:600">{{ ic('check', 15) }} Listo para imprimir directo</span>
+      <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="detectarImpresoras()">{{ ic('refresh', 15) }} Detectar impresoras</button>
     </div>
   </div>
 </div>
 
 <div class="grid-2">
-  <!-- Impresora térmica 80mm -->
-  <div class="card">
-    <div class="card-title">🧾 Impresora de Recibos (80mm)</div>
-    <p style="color:var(--text-sub);font-size:12px;margin-bottom:12px">Para imprimir recibos de pago al cliente</p>
+  <div class="card print-card">
+    <div class="card-title">{{ ic('receipt', 18) }} Impresora de Recibos (80mm)</div>
+    <p class="muted-sm" style="margin-bottom:14px">Para imprimir recibos de pago al cliente</p>
     <div class="form-group" style="margin-bottom:8px">
       <select id="sel-termica" class="form-input" onchange="document.getElementById('nom-termica').value=this.value">
         <option value="">-- Detectando... --</option>
@@ -41,17 +44,15 @@
     <div class="form-group" style="margin-bottom:12px">
       <input id="nom-termica" class="form-input" value="{{ impresora_termica }}" placeholder="Nombre de impresora 80mm"/>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-primary" onclick="guardarTermica()">Guardar</button>
-      <button class="btn btn-secondary" onclick="probarTermica()">🖨️ Prueba</button>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="guardarTermica()">{{ ic('save', 16) }} Guardar</button>
+      <button class="btn btn-secondary" onclick="probarTermica()">{{ ic('printer', 16) }} Prueba</button>
     </div>
-    <div id="msg-termica" style="margin-top:8px;font-size:12px"></div>
+    <div id="msg-termica" style="margin-top:10px;font-size:12px"></div>
   </div>
-
-  <!-- Impresora etiquetas 6x4 -->
-  <div class="card">
-    <div class="card-title">📦 Impresora de Etiquetas (6×4")</div>
-    <p style="color:var(--text-sub);font-size:12px;margin-bottom:12px">Para imprimir guias de envio en etiqueta 152×101mm</p>
+  <div class="card print-card">
+    <div class="card-title">{{ ic('package', 18) }} Impresora de Etiquetas (6×4")</div>
+    <p class="muted-sm" style="margin-bottom:14px">Para imprimir guias de envio en etiqueta 152×101mm</p>
     <div class="form-group" style="margin-bottom:8px">
       <select id="sel-etiqueta" class="form-input" onchange="document.getElementById('nom-etiqueta').value=this.value">
         <option value="">-- Detectando... --</option>
@@ -63,17 +64,16 @@
     <div class="form-group" style="margin-bottom:12px">
       <input id="nom-etiqueta" class="form-input" value="{{ impresora_etiqueta }}" placeholder="Nombre de impresora etiquetas"/>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-primary" onclick="guardarEtiqueta()">Guardar</button>
-      <button class="btn btn-secondary" onclick="probarEtiqueta()">🖨️ Prueba</button>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="guardarEtiqueta()">{{ ic('save', 16) }} Guardar</button>
+      <button class="btn btn-secondary" onclick="probarEtiqueta()">{{ ic('printer', 16) }} Prueba</button>
     </div>
-    <div id="msg-etiqueta" style="margin-top:8px;font-size:12px"></div>
+    <div id="msg-etiqueta" style="margin-top:10px;font-size:12px"></div>
   </div>
 </div>
-  <!-- Impresora normal carta -->
-  <div class="card" style="margin-top:0">
-    <div class="card-title">📄 Impresora Normal (Carta/Letter)</div>
-    <p style="color:var(--text-sub);font-size:12px;margin-bottom:12px">Para imprimir facturas comerciales (invoice) de envios internacionales</p>
+  <div class="card print-card" style="margin-top:0">
+    <div class="card-title">{{ ic('file', 18) }} Impresora Normal (Carta/Letter)</div>
+    <p class="muted-sm" style="margin-bottom:14px">Para imprimir facturas comerciales (invoice) de envios internacionales</p>
     <div class="form-group" style="margin-bottom:8px">
       <select id="sel-normal" class="form-input" onchange="document.getElementById('nom-normal').value=this.value">
         <option value="">-- Detectando... --</option>
@@ -85,13 +85,12 @@
     <div class="form-group" style="margin-bottom:12px">
       <input id="nom-normal" class="form-input" value="{{ impresora_normal }}" placeholder="Nombre de impresora normal"/>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-primary" onclick="guardarNormal()">Guardar</button>
-      <button class="btn btn-secondary" onclick="probarNormal()">🖨️ Prueba</button>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="guardarNormal()">{{ ic('save', 16) }} Guardar</button>
+      <button class="btn btn-secondary" onclick="probarNormal()">{{ ic('printer', 16) }} Prueba</button>
     </div>
-    <div id="msg-normal" style="margin-top:8px;font-size:12px"></div>
+    <div id="msg-normal" style="margin-top:10px;font-size:12px"></div>
   </div>
-</div>
 {% endblock %}
 {% block scripts %}
 <script>
