@@ -1,55 +1,56 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic %}
 {% block title %}Solicitudes de Cancelación{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">🗑️ Solicitudes de Cancelación</h2>
+  <div>
+    <h2 class="page-title">Solicitudes de cancelación</h2>
+    <p class="page-sub">Aprueba o rechaza las cancelaciones pedidas por los operarios</p>
+  </div>
 </div>
 
 {% if not pendientes %}
-<div class="card" style="text-align:center;padding:40px;color:var(--text-sub)">
-  ✅ No hay solicitudes pendientes
+<div class="card empty-card">
+  {{ ic('check', 40) }}
+  <div>No hay solicitudes pendientes</div>
 </div>
 {% else %}
 <div class="card" style="padding:0;overflow:hidden">
 <div style="overflow-x:auto">
-<table class="table">
+<table class="table tbl-stack">
   <thead>
     <tr>
-      <th>#</th>
+      <th class="hm">#</th>
       <th>Operario</th>
       <th>Qué cancelar</th>
       <th>Motivo</th>
-      <th>Fecha</th>
+      <th class="hm">Fecha</th>
       <th></th>
     </tr>
   </thead>
   <tbody>
   {% for s in pendientes %}
   <tr>
-    <td style="color:var(--text-sub)">{{ s.id }}</td>
-    <td style="font-weight:600">{{ s.operario_nombre or s.operario_id }}</td>
+    <td class="td-sub hm">{{ s.id }}</td>
+    <td class="td-name">{{ s.operario_nombre or s.operario_id }}</td>
     <td>
-      <span class="badge" style="{% if s.tipo=='guia' %}background:#1a2a3a;color:#64b5f6{% else %}background:#2a1500;color:#f0a500{% endif %}">
+      <span class="badge {% if s.tipo=='guia' %}badge-info{% else %}badge-warn{% endif %}">
         {{ 'Guía' if s.tipo=='guia' else 'Insumo' }}
       </span>
       <div style="font-size:12px;margin-top:4px">{{ s.descripcion }}</div>
     </td>
-    <td style="font-size:13px;color:var(--text-sub);max-width:200px">{{ s.motivo }}</td>
-    <td style="font-size:12px;color:var(--text-sub)">{{ s.creado_en[:16] if s.creado_en else '' }}</td>
+    <td style="font-size:13px;color:var(--text-sub);max-width:220px;min-width:110px">{{ s.motivo }}</td>
+    <td class="td-sub hm">{{ s.creado_en[:16] if s.creado_en else '' }}</td>
     <td>
-      <div style="display:flex;gap:6px">
+      <div class="row-actions">
         <form method="POST" action="{{ url_for('cancelaciones.resolver', sid=s.id) }}"
               onsubmit="return confirm('¿Confirmas APROBAR esta cancelación? La acción es irreversible.')">
           <input type="hidden" name="accion" value="aprobar"/>
-          <button type="submit" class="btn btn-sm" style="background:#1a3a1a;color:#88ff88;border:1px solid #88ff88">
-            ✅ Aprobar
-          </button>
+          <button type="submit" class="btn btn-sm btn-ok">{{ ic('check', 15) }} Aprobar</button>
         </form>
         <form method="POST" action="{{ url_for('cancelaciones.resolver', sid=s.id) }}">
           <input type="hidden" name="accion" value="rechazar"/>
-          <button type="submit" class="btn btn-sm" style="background:#3a0000;color:#ff9999;border:1px solid #ff4444">
-            ❌ Rechazar
-          </button>
+          <button type="submit" class="btn btn-sm btn-danger">{{ ic('x', 15) }} Rechazar</button>
         </form>
       </div>
     </td>
