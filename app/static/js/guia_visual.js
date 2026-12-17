@@ -68,12 +68,58 @@
     } catch (e) { /* visual solamente */ }
   }
 
+
+  /* ---- Logos de paqueterías (solo visual) ----
+     Busca el nombre de la paquetería en cada tarifa y muestra su logo
+     desde /static/img/carriers/. Si el archivo no existe, no se muestra
+     nada y la tarifa queda exactamente como antes. */
+  var LOGOS = [
+    ["ESTAFETA", "estafeta"], ["J&T", "jt"], ["JT ", "jt"], ["FEDEX", "fedex"],
+    ["DHL", "dhl"], ["PAQUETEXPRESS", "paquetexpress"], ["PAQUETE EXPRESS", "paquetexpress"],
+    ["UPS", "ups"], ["AFIMEX", "afimex"], ["IMILE", "imile"], ["SENDEX", "sendex"], ["99", "99minutos"]
+  ];
+  function logoDe(nombre) {
+    var u = (" " + String(nombre || "").toUpperCase() + " ");
+    for (var i = 0; i < LOGOS.length; i++) {
+      if (u.indexOf(LOGOS[i][0]) !== -1) return LOGOS[i][1];
+    }
+    return "";
+  }
+  function ponerLogos(cont) {
+    try {
+      if (!cont) return;
+      var items = cont.querySelectorAll(".rate-item");
+      Array.prototype.forEach.call(items, function (el) {
+        if (el.getAttribute("data-logo")) return;
+        el.setAttribute("data-logo", "1");
+        var c = el.querySelector(".rate-carrier");
+        var f = c ? logoDe(c.textContent) : "";
+        if (!f) return;
+        var wrap = document.createElement("span");
+        wrap.className = "rate-logo";
+        var img = document.createElement("img");
+        img.alt = c.textContent.replace(/\(.*?\)/g, "").trim();
+        img.onload = function () { wrap.style.display = "inline-flex"; };
+        img.onerror = function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); };
+        wrap.style.display = "none";
+        wrap.appendChild(img);
+        c.parentNode.insertBefore(wrap, c);
+        img.src = "/static/img/carriers/" + f + ".png";
+      });
+    } catch (e) { /* visual solamente */ }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     actualizarResumen();
     setInterval(actualizarResumen, 500);
     var cont = $("rates-container");
     if (cont && window.MutationObserver) {
       new MutationObserver(etiquetarTarifas).observe(cont, { childList: true });
+      new MutationObserver(function () { ponerLogos(cont); }).observe(cont, { childList: true });
+    }
+    var info = $("rate-seleccionado-info");
+    if (info && window.MutationObserver) {
+      new MutationObserver(function () { ponerLogos(info); }).observe(info, { childList: true });
     }
   });
 })();
