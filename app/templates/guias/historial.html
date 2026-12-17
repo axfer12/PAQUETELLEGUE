@@ -1,39 +1,52 @@
 {% extends "base.html" %}
+{% from '_macros.html' import ic, carcls, carcode %}
 {% block title %}Historial - PAQUETELLEGUE{% endblock %}
 {% block content %}
 <div class="page-header">
-  <h2 class="page-title">📋 Historial de Guias</h2>
-  <a href="{{ url_for('guias.nueva') }}" class="btn btn-gold">✚ Nueva Guia</a>
+  <div>
+    <h2 class="page-title">Historial de guías</h2>
+    <p class="page-sub">Todas las guías generadas · busca por número, nombre o ciudad</p>
+  </div>
+  <a href="{{ url_for('guias.nueva') }}" class="btn btn-gold">{{ ic('plus', 17) }} Nueva Guia</a>
 </div>
 
+<!-- Resumen rápido -->
+{% if guias %}
+<div class="kpi-row">
+  <div class="card kpi">
+    <span class="kpi-ico">{{ ic('package', 20) }}</span>
+    <div class="kpi-l">Guias</div>
+    <div class="kpi-v c-accent">{{ guias|length }}</div>
+    <div class="kpi-s">en el periodo</div>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-ico">{{ ic('cash', 20) }}</span>
+    <div class="kpi-l">Total vendido</div>
+    <div class="kpi-v c-green">${{ "%.2f"|format(guias|sum(attribute='precio_final')) }}</div>
+    <div class="kpi-s">MXN</div>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-ico">{{ ic('tag', 20) }}</span>
+    <div class="kpi-l">Ticket promedio</div>
+    <div class="kpi-v c-accent">${{ "%.2f"|format(guias|sum(attribute='precio_final') / guias|length) }}</div>
+    <div class="kpi-s">por guía</div>
+  </div>
+</div>
+{% endif %}
+
 <!-- Filtros -->
-<div class="card card-sm" style="margin-bottom:12px">
+<div class="card filter-card">
   <form method="GET" class="search-bar">
-    <input name="q" value="{{ filtro }}" class="form-input search-input" placeholder="N. guia, destinatario, ciudad..."/>
+    <div class="search-wrap">
+      <span class="search-ico">{{ ic('search', 17) }}</span>
+      <input name="q" value="{{ filtro }}" class="form-input search-input" placeholder="N. guia, destinatario, ciudad..."/>
+    </div>
     <input name="desde" type="date" value="{{ request.args.get('desde','') }}" class="form-input" style="width:150px"/>
     <input name="hasta" type="date" value="{{ request.args.get('hasta','') }}" class="form-input" style="width:150px"/>
     <button type="submit" class="btn btn-secondary">Filtrar</button>
     <a href="{{ url_for('guias.historial') }}" class="btn btn-secondary">Limpiar</a>
   </form>
 </div>
-
-<!-- Resumen rápido -->
-{% if guias %}
-<div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
-  <div class="card card-sm" style="flex:1;min-width:140px;margin-bottom:0">
-    <div style="font-size:11px;color:var(--text-sub);text-transform:uppercase">Guias</div>
-    <div style="font-size:24px;font-weight:700;color:var(--accent)">{{ guias|length }}</div>
-  </div>
-  <div class="card card-sm" style="flex:1;min-width:140px;margin-bottom:0">
-    <div style="font-size:11px;color:var(--text-sub);text-transform:uppercase">Total vendido</div>
-    <div style="font-size:24px;font-weight:700;color:var(--green)">${{ "%.2f"|format(guias|sum(attribute='precio_final')) }}</div>
-  </div>
-  <div class="card card-sm" style="flex:1;min-width:140px;margin-bottom:0">
-    <div style="font-size:11px;color:var(--text-sub);text-transform:uppercase">Ticket promedio</div>
-    <div style="font-size:24px;font-weight:700;color:var(--accent)">${{ "%.2f"|format(guias|sum(attribute='precio_final') / guias|length) }}</div>
-  </div>
-</div>
-{% endif %}
 
 <div class="card" style="padding:0;overflow:hidden">
 <div class="table-wrap">
@@ -47,46 +60,44 @@
       <th>Peso</th>
       <th>Total</th>
       <th>Pago</th>
-      <th></th>
+      <th>Acciones</th>
     </tr>
   </thead>
   <tbody>
   {% for g in guias %}
     <tr class="guia-row">
-      <td style="font-size:12px;color:var(--text-sub)">{{ g.creado_en | mx_time | truncate(10, True, '') }}</td>
+      <td class="td-date">{{ g.creado_en | mx_time | truncate(10, True, '') }}</td>
       <td class="mono" style="font-size:11px">{{ g.numero_guia or '' }}</td>
       <td>
-        <div style="font-weight:600">{{ g.destinatario_nombre }}</div>
-        <div style="font-size:11px;color:var(--text-sub)">{{ g.destinatario_ciudad }}, {{ g.destinatario_estado }}</div>
+        <div class="td-name">{{ g.destinatario_nombre }}</div>
+        <div class="td-sub">{{ g.destinatario_ciudad }}, {{ g.destinatario_estado }}</div>
       </td>
-      <td style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ g.servicio }}</td>
-      <td style="font-size:12px">{{ g.peso }} kg</td>
-      <td class="price">${{ "%.2f"|format(g.precio_final|float) }}</td>
-      <td style="font-size:11px;text-transform:uppercase;color:var(--text-sub)">{{ g.metodo_pago or 'efectivo' }}</td>
       <td>
-        <div style="display:flex;gap:4px">
+        <div class="svc"><span class="car car-{{ carcls(g.servicio)|trim }}">{{ carcode(g.servicio) }}</span><span class="svc-name">{{ g.servicio }}</span></div>
+      </td>
+      <td style="font-size:12px;white-space:nowrap">{{ g.peso }} kg</td>
+      <td class="price">${{ "%.2f"|format(g.precio_final|float) }}</td>
+      <td><span class="pay pay-{{ 'card' if 'tarjeta' in (g.metodo_pago or '') else ('transf' if 'transf' in (g.metodo_pago or '') else 'cash') }}">{{ (g.metodo_pago or 'efectivo')|replace('_',' ')|capitalize }}</span></td>
+      <td>
+        <div class="row-actions">
           <a href="{{ url_for('guias.detalle', guia_id=g.id) }}" class="btn btn-secondary btn-sm">Ver</a>
           {% if g.label_url %}
           <a href="{{ url_for('guias.pdf_oficial', guia_id=g.id) }}" target="_blank" class="btn btn-gold btn-sm">PDF</a>
           {% endif %}
           {% if g.destinatario_pais and g.destinatario_pais != 'MX' %}
           <a href="/impresion/invoice_download/{{ g.id }}" target="_blank"
-             class="btn btn-sm" style="background:#0a2a0a;color:#88ff88;border:1px solid #4caf50"
-             title="Descargar Invoice / Factura Comercial">📄 Invoice</a>
+             class="btn-ico ok" title="Descargar Invoice / Factura Comercial">{{ ic('file', 16) }}</a>
           {% endif %}
           {% if g.numero_rastreo or g.numero_guia %}
           <button onclick="rastrearExterno('{{ (g.numero_rastreo or g.numero_guia)|e }}', '{{ (g.servicio or "")|upper|e }}')"
-                  class="btn btn-sm" style="background:#0a2a1a;color:#4caf50;border:1px solid #4caf50"
-                  title="Rastrear en página de la paquetería">📍</button>
+                  class="btn-ico ok" title="Rastrear en página de la paquetería">{{ ic('pin', 16) }}</button>
           {% endif %}
           {% if current_user.is_admin %}
           <button onclick="eliminarDirecto({{ g.id }}, '{{ g.numero_guia|e }}')"
-                  class="btn btn-sm" style="background:#3a0000;color:#ff9999;border:1px solid #ff4444"
-                  title="Eliminar sin solicitud (Admin)">🗑️</button>
+                  class="btn-ico danger" title="Eliminar sin solicitud (Admin)">{{ ic('trash', 16) }}</button>
           {% else %}
           <button onclick="abrirCancelar('guia', {{ g.id }}, '{{ g.numero_guia|e }} — {{ g.destinatario_nombre|e }}')"
-                  class="btn btn-sm" style="background:#2a1500;color:#f0a500;border:1px solid #f0a500"
-                  title="Solicitar cancelación">⚠️</button>
+                  class="btn-ico warn" title="Solicitar cancelación">{{ ic('alert', 16) }}</button>
           {% endif %}
         </div>
       </td>
@@ -101,9 +112,9 @@
 {% endblock %}
 {% block scripts %}
 <!-- MODAL CANCELACIÓN -->
-<div id="modal-cancelar" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center">
-  <div class="card" style="width:440px;max-width:95vw">
-    <div class="card-title" style="color:#ff9999">🗑️ Solicitar Cancelación</div>
+<div id="modal-cancelar" class="modal-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center">
+  <div class="card modal-card" style="width:440px;max-width:95vw">
+    <div class="card-title title-danger">Solicitar cancelación</div>
     <p id="cancelar-desc" style="font-size:13px;color:var(--text-sub);margin-bottom:14px"></p>
 
     <div class="form-group">
@@ -111,7 +122,7 @@
       <input id="cancelar-motivo" class="form-input" placeholder="Ej: Guía de prueba, error en datos..."/>
     </div>
 
-    <div style="border:1px solid var(--border);border-radius:6px;padding:12px;margin:12px 0">
+    <div class="pin-box">
       <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px 0">
         ¿Tienes el PIN del supervisor disponible ahora?
       </p>
@@ -128,7 +139,7 @@
     <div id="cancelar-resultado" style="display:none;padding:10px;border-radius:4px;margin-bottom:10px;font-size:13px"></div>
 
     <div style="display:flex;gap:10px">
-      <button onclick="enviarCancelacion()" class="btn btn-sm" style="background:#3a0000;color:#ff9999;border:1px solid #ff4444">
+      <button onclick="enviarCancelacion()" class="btn btn-sm btn-danger">
         Enviar solicitud
       </button>
       <button onclick="cerrarCancelar()" class="btn btn-secondary btn-sm">Cancelar</button>
