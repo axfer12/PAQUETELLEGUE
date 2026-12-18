@@ -807,7 +807,7 @@ function nuevaGuia(){
   document.getElementById("con_seguro").checked=false;
   document.getElementById("guardar_cliente").checked=false;
   document.getElementById("lbl-seguro").classList.add("hidden");
-  document.getElementById("lbl-promo").textContent="";
+  const _lp=document.getElementById("lbl-promo");if(_lp)_lp.textContent="";
   document.getElementById("rates-container").innerHTML="<div class=rates-empty>Llena los datos y presiona Cotizar</div>";
   document.getElementById("panel-generar").classList.add("hidden");
   document.getElementById("panel-resultado").classList.add("hidden");
