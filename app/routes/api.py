@@ -47,6 +47,14 @@ def cotizar():
             pct = pct_int if _es_int else pct_nac
             r["precio_proveedor"] = pp
             r["precio_venta"] = round(pp * (1 + pct/100), 2)
+            # Datos con los que se cotizó — se validan al generar la guía
+            r["cot"] = {
+                "peso": float(d.get("peso",1)), "alto": float(d.get("alto",10)),
+                "ancho": float(d.get("ancho",10)), "largo": float(d.get("largo",10)),
+                "cp_origen": str(d.get("cp_origen","")).strip(),
+                "cp_destino": str(d.get("cp_destino","")).strip(),
+                "pais_destino": str(d.get("pais_destino","MX")).strip().upper() or "MX",
+            }
         return jsonify({"ok": True, "rates": rates})
     except api.APIError as e:
         msg = str(e)
@@ -84,6 +92,38 @@ def generar_guia():
         # Validar que el rate sea válido (success != false)
         if rate.get("success") is False:
             return jsonify({"ok": False, "error": "La tarifa seleccionada no está disponible. Por favor cotiza de nuevo y selecciona una tarifa válida."}), 400
+
+        # Validar que peso, medidas y C.P. sean los mismos con los que se cotizó.
+        # Skydropx/EI usan los datos de la cotización (no los del envío), así que si
+        # cambiaron, la etiqueta y el precio saldrían con el peso/medidas viejos.
+        _cot = rate.get("cot")
+        if isinstance(_cot, dict):
+            _dif = []
+            def _num_dif(k, nombre, unidad):
+                try:
+                    a = float(_cot.get(k)); b = float(paq.get(k) if paq.get(k) not in (None, "") else (10 if k != "peso" else 0))
+                    if abs(a - b) > 0.001:
+                        _dif.append(f"{nombre}: cotizado {a:g}{unidad}, ahora {b:g}{unidad}")
+                except (TypeError, ValueError):
+                    _dif.append(f"{nombre}: valor no válido")
+            _num_dif("peso", "peso", " kg")
+            _num_dif("alto", "alto", " cm")
+            _num_dif("ancho", "ancho", " cm")
+            _num_dif("largo", "largo", " cm")
+            _cpo = str(rem.get("cp", "")).strip(); _cpd = str(dest.get("cp", "")).strip()
+            _pd  = str(dest.get("pais") or "MX").strip().upper()
+            if _cot.get("cp_origen") is not None and str(_cot.get("cp_origen")) != _cpo:
+                _dif.append(f"C.P. origen: cotizado {_cot.get('cp_origen')}, ahora {_cpo}")
+            if _cot.get("cp_destino") is not None and str(_cot.get("cp_destino")) != _cpd:
+                _dif.append(f"C.P. destino: cotizado {_cot.get('cp_destino')}, ahora {_cpd}")
+            if _cot.get("pais_destino") and str(_cot.get("pais_destino")) != _pd:
+                _dif.append(f"país destino: cotizado {_cot.get('pais_destino')}, ahora {_pd}")
+            if _dif:
+                print(f"[COTIZACION DESACTUALIZADA] {_dif}", flush=True, file=sys.stderr)
+                return jsonify({
+                    "ok": False, "tipo": "cotizacion_desactualizada",
+                    "error": "Los datos cambiaron después de cotizar (" + "; ".join(_dif) + "). Vuelve a cotizar y selecciona la tarifa otra vez."
+                }), 400
 
         # Validar aceptación de aranceles para envíos a EE.UU. (obligatorio desde ago 2025)
         _pais_dest_upper = (dest.get("pais") or "MX").strip().upper()
