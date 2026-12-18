@@ -305,6 +305,23 @@
         <label style="font-size:13px;color:var(--text-sub)">N. Aprobación Terminal</label>
         <input type="text" id="confirmacion" class="form-input" placeholder="123456"/>
       </div>
+      <!-- Cobro con terminal Clip (solo se muestra si la sucursal lo tiene activo y el método es tarjeta) -->
+      <div id="clip-box" class="hidden" style="border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--panel2)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:12px;color:var(--text-sub)">Total a cobrar en terminal</div>
+            <div id="clip-total" style="font-size:22px;font-weight:700;color:var(--accent)">—</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="btn-clip-cobrar" class="btn btn-gold">💳 Cobrar en terminal Clip</button>
+            <button type="button" id="btn-clip-cancelar" class="btn btn-danger hidden">Cancelar cobro</button>
+          </div>
+        </div>
+        <div id="clip-estado" class="note hidden"></div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--text-sub);cursor:pointer">
+          <input type="checkbox" id="clip-manual"> Cobrar manualmente (sin enviar a la terminal)
+        </label>
+      </div>
       <button onclick="generarGuia()" class="btn btn-gold btn-full btn-lg" id="btn-generar">Generar Guia Oficial</button>
     </div>
     <div id="panel-resultado" class="card hidden">
@@ -344,4 +361,5 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/nueva_guia.js') }}"></script>
 <script src="{{ url_for('static', filename='js/guia_visual.js') }}"></script>
+<script src="{{ url_for('static', filename='js/clip_cobro.js') }}"></script>
 {% endblock %}
