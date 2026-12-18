@@ -64,4 +64,76 @@
     </div>
   </form>
 </div>
+<div class="card" style="max-width:640px;margin-top:18px">
+  <h3 class="card-title">Cobro con terminal Clip</h3>
+  <p style="font-size:13px;color:var(--text-sub);margin:0 0 14px">
+    Envía el cobro de tarjeta directo a la terminal Clip de esta sucursal. Solo funciona con terminales
+    inteligentes (Total 3, Ultra, Stand 2, Clip PinPad) que tengan instalada la app PinPad.
+    Las credenciales se crean en <b>dashboard.clip.mx → Desarrolladores → Credenciales</b>.
+  </p>
+  <div class="form-group" style="margin-bottom:14px">
+    <label class="form-label">API Key <span id="clip-key-hint" style="color:var(--text-sub)"></span></label>
+    <input type="text" id="clip-key" class="form-input" autocomplete="off" placeholder="Pega aquí la API Key">
+  </div>
+  <div class="form-group" style="margin-bottom:14px">
+    <label class="form-label">Secret Key <span id="clip-secret-hint" style="color:var(--text-sub)"></span></label>
+    <input type="password" id="clip-secret" class="form-input" autocomplete="new-password" placeholder="Pega aquí la Secret Key">
+  </div>
+  <div class="form-group" style="margin-bottom:14px">
+    <label class="form-label">Número de serie de la terminal</label>
+    <input type="text" id="clip-serial" class="form-input" autocomplete="off" placeholder="Ej: P8220724000042">
+  </div>
+  <label style="display:flex;align-items:center;gap:8px;margin:6px 0 14px;font-size:14px;cursor:pointer">
+    <input type="checkbox" id="clip-activo"> Activar cobro con terminal en esta sucursal
+  </label>
+  <div id="clip-msg" class="note hidden"></div>
+  <div class="form-actions" style="margin-top:8px">
+    <button type="button" class="btn btn-primary" id="clip-guardar">Guardar Clip</button>
+    <button type="button" class="btn btn-secondary" id="clip-probar">Probar conexión</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const SID = {{ sucursal.id }};
+  const $ = id => document.getElementById(id);
+  function msg(t, tipo){
+    const el = $("clip-msg");
+    el.className = "note " + (tipo==="ok" ? "note-ok" : tipo==="err" ? "note-danger" : "");
+    el.textContent = t; el.classList.toggle("hidden", !t);
+  }
+  async function cargar(){
+    try{
+      const r = await fetch("/api/clip/admin/"+SID); const d = await r.json();
+      if(!d.ok) return;
+      $("clip-serial").value = d.serial || "";
+      $("clip-activo").checked = !!d.activo;
+      $("clip-key-hint").textContent = d.key_ultimos4 ? "(guardada: ••••"+d.key_ultimos4+")" : "";
+      $("clip-secret-hint").textContent = d.tiene_secreto ? "(guardado — déjalo vacío para conservarlo)" : "";
+    }catch(e){}
+  }
+  async function guardar(){
+    const body = { api_key:$("clip-key").value, api_secret:$("clip-secret").value,
+                   serial:$("clip-serial").value, activo:$("clip-activo").checked };
+    try{
+      const r = await fetch("/api/clip/admin/"+SID,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      const d = await r.json();
+      if(!d.ok) throw new Error(d.error||"No se pudo guardar");
+      $("clip-key").value = ""; $("clip-secret").value = "";
+      msg("Configuración de Clip guardada. Usa «Probar conexión» para verificarla.", "ok");
+      cargar();
+    }catch(e){ msg(e.message, "err"); }
+  }
+  async function probar(){
+    msg("Probando conexión con Clip…", "");
+    try{
+      const r = await fetch("/api/clip/admin/"+SID+"/probar",{method:"POST"}); const d = await r.json();
+      msg(d.mensaje || d.error || "Sin respuesta", d.ok ? "ok" : "err");
+    }catch(e){ msg("No se pudo probar: "+e.message, "err"); }
+  }
+  $("clip-guardar").addEventListener("click", guardar);
+  $("clip-probar").addEventListener("click", probar);
+  cargar();
+})();
+</script>
 {% endblock %}
