@@ -1306,3 +1306,39 @@ document.addEventListener('guia-generada', () => _limpiarBorrador());
     _calcVol(); // Calcular con valores iniciales
   });
 })();
+
+// ── Invalidar la cotización si cambian datos que afectan precio/peso ──────────
+// Si cambias peso, medidas, C.P. o país DESPUÉS de cotizar, las tarifas mostradas
+// ya no son válidas (el proveedor usa los datos de la cotización). Se borran y
+// se pide cotizar de nuevo para no generar guías con peso o precio equivocado.
+(function(){
+  const IDS = ["peso","alto","ancho","largo","r_cp","d_cp","d_pais"];
+  const leer = () => IDS.map(id => (document.getElementById(id)?.value || "").trim()).join("|");
+
+  function invalidarCotizacion(){
+    const cont = document.getElementById("rates-container");
+    if(!cont || !cont.querySelector(".rate-item")) return;   // nada cotizado: no hacer nada
+    _rateSeleccionado = null; _quotationIdActual = null; _quotationIdsActuales = new Set();
+    cont.innerHTML = "<div class=rates-empty style=color:#ff9944>Cambiaste el peso, las medidas o el C.P. — vuelve a cotizar.</div>";
+    document.getElementById("panel-generar")?.classList.add("hidden");
+    const info = document.getElementById("rate-seleccionado-info");
+    if(info) info.innerHTML = "";
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.addEventListener("input", invalidarCotizacion);
+      el.addEventListener("change", invalidarCotizacion);
+    });
+  });
+
+  // Si algún dato cambió mientras la cotización estaba en curso, descartar el resultado
+  const _cotizarOriginal = cotizar;
+  cotizar = async function(){
+    const antes = leer();
+    await _cotizarOriginal.apply(this, arguments);
+    if(leer() !== antes) invalidarCotizacion();
+  };
+})();
