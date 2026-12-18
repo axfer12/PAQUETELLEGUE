@@ -96,6 +96,9 @@ def create_app():
     from app.routes.facturacion import bp as facturacion_bp
     app.register_blueprint(facturacion_bp)
 
+    from app.routes.clip import bp as clip_bp
+    app.register_blueprint(clip_bp, url_prefix="/api/clip")   # cobros con terminal Clip
+
     # ── Sesión permanente de 30 min ──────────────────────────────────────────
     from flask import session
     @app.before_request
