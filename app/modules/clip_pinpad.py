@@ -164,23 +164,53 @@ def cancelar(cfg, rid):
     return True
 
 
+def _extraer_dispositivos(d):
+    """Normaliza la respuesta de /devices/status a una lista de dispositivos."""
+    if isinstance(d, list):
+        return d
+    if isinstance(d, dict):
+        for k in ("devices", "data", "items", "results"):
+            if isinstance(d.get(k), list):
+                return d[k]
+        return [d] if d else []
+    return []
+
+
 def estado_dispositivo(cfg):
-    """Consulta si la terminal está registrada y conectada. Devuelve (ok, mensaje)."""
-    try:
-        r = requests.get(f"{BASE}/devices/status", params={"serial_number": cfg["serial"]},
-                         headers=_headers(cfg), timeout=TIMEOUT)
-    except requests.RequestException as e:
-        return False, f"No se pudo conectar con Clip: {e}"
-    if r.status_code == 401:
-        return False, "Clip rechazó las credenciales (API key / secreto incorrectos)."
-    if r.status_code >= 300:
-        return False, f"Clip respondió {r.status_code}: {(r.text or '')[:150]}"
-    d = _json(r)
-    lista = d if isinstance(d, list) else (d.get("devices") or d.get("data") or ([d] if d else []))
-    if not lista:
-        return False, ("Credenciales correctas, pero Clip no ve la terminal: pide a Clip (sdk@payclip.com) "
-                       "que instale la app PinPad en tu terminal y verifica el número de serie.")
-    return True, "Terminal registrada y lista para cobrar."
+    """Consulta si la terminal está registrada y conectada. Devuelve (ok, mensaje).
+    Si Clip no ve la terminal, el mensaje incluye la respuesta CRUDA de Clip para poder diagnosticar."""
+    serial = (cfg.get("serial") or "").strip()
+    intentos = [("serial_number", {"serial_number": serial}),
+                ("serialNumber", {"serialNumber": serial}),
+                ("sin filtro", {})]
+    resumen = []
+    for nombre, params in intentos:
+        try:
+            r = requests.get(f"{BASE}/devices/status", params=params,
+                             headers=_headers(cfg), timeout=TIMEOUT)
+        except requests.RequestException as e:
+            return False, f"No se pudo conectar con Clip: {e}"
+        if r.status_code == 401:
+            return False, "Clip rechazó las credenciales (API key / secreto incorrectos)."
+        cuerpo = (r.text or "").strip().replace("\n", " ")[:300]
+        print(f"[CLIP] devices/status ({nombre}) HTTP {r.status_code}: {cuerpo}", flush=True)
+        resumen.append(f"· {nombre}: HTTP {r.status_code} → {cuerpo or '(vacío)'}")
+        if r.status_code >= 300:
+            continue
+        lista = _extraer_dispositivos(_json(r))
+        if lista:
+            if nombre == "sin filtro":
+                # Clip devolvió terminales de la cuenta pero no con ese serial
+                seriales = [str((x or {}).get("serial_number") or (x or {}).get("serialNumber") or "?") for x in lista if isinstance(x, dict)]
+                return False, ("Clip ve estas terminales en tu cuenta: " + ", ".join(seriales[:8]) +
+                               f". El serial guardado ({serial}) no coincide con ninguna: corrígelo.")
+            return True, "Terminal registrada y lista para cobrar."
+    aviso = ""
+    if (cfg.get("key") or "").lower().startswith("test_"):
+        aviso = ("\n⚠ La API Key empieza con «test_»: es de PRUEBAS y normalmente no llega a terminales físicas. "
+                 "Usa las credenciales de producción.")
+    return False, ("Credenciales aceptadas, pero Clip no devuelve ninguna terminal con el serial «" + serial + "».\n"
+                   "Respuesta de Clip:\n" + "\n".join(resumen) + aviso)
 
 
 # ── Registro local de cobros (auditoría y reanudar si se recarga la página) ──
