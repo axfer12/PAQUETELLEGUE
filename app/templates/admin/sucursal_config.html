@@ -100,6 +100,7 @@
   function msg(t, tipo){
     const el = $("clip-msg");
     el.className = "note " + (tipo==="ok" ? "note-ok" : tipo==="err" ? "note-danger" : "");
+    el.style.whiteSpace = "pre-wrap"; el.style.wordBreak = "break-word";
     el.textContent = t; el.classList.toggle("hidden", !t);
   }
   async function cargar(){
