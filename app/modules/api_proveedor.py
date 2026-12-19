@@ -638,6 +638,8 @@ def cotizar_envio(
         # Marcar proveedor en rates de Skydropx (EI ya viene con "ei")
         for r in rates_sky:
             r.setdefault("proveedor", "skydropx")
+        for r in rates_ei:
+            r.setdefault("proveedor", "ei")
 
         combinados = rates_ei + rates_sky
         if not combinados:
@@ -703,6 +705,8 @@ def cotizar_envio(
 
         for r in rates_nac_sky:
             r.setdefault("proveedor", "skydropx")
+        for r in rates_nac_ei:
+            r.setdefault("proveedor", "ei")
 
         combinados_nac = rates_nac_sky + rates_nac_ei
         if not combinados_nac:
@@ -713,6 +717,16 @@ def cotizar_envio(
         combinados_nac.sort(key=lambda x: x["precio"])
         _log(f"NAC combinados: {len(rates_nac_sky)} SKY + {len(rates_nac_ei)} EI = {len(combinados_nac)} total")
         return combinados_nac
+
+def _marcar_proveedor(rates, use_ei):
+    """Toda tarifa debe saber de qué proveedor viene: al generar la guía se usa para
+    mandarla a EI o a Skydropx. Las tarifas de EI que llegan por el camino de espera
+    (cotización no completada de inmediato) antes salían SIN esta marca y se enviaban
+    a Skydropx por error (HTTP 422: 'no existe un rate con ese id')."""
+    for r in rates:
+        r.setdefault("proveedor", "ei" if use_ei else "skydropx")
+    return rates
+
 
 def _esperar_rates(qid, max_intentos=18, intervalo=3.0, use_ei=False):
     _req = _ei_request if use_ei else _request
@@ -734,11 +748,11 @@ def _esperar_rates(qid, max_intentos=18, intervalo=3.0, use_ei=False):
             _log(f"RATES FINALES: {json.dumps(rates_raw)[:3000]}")
             if not rates_raw:
                 raise APIError("Cotización completada sin tarifas disponibles.")
-            return _parsear_rates(rates_raw, qid, es_internacional=use_ei)
+            return _marcar_proveedor(_parsear_rates(rates_raw, qid, es_internacional=use_ei), use_ei)
 
         if rates_listos and len(rates_listos) >= 1:
             _log(f"Rates listos antes de completar: {len(rates_listos)}")
-            return _parsear_rates(rates_listos, qid, es_internacional=use_ei)
+            return _marcar_proveedor(_parsear_rates(rates_listos, qid, es_internacional=use_ei), use_ei)
 
     raise APIError(
         "La cotizacion tardo demasiado en responder.\n"
